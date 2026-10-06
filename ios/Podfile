@@ -48,6 +48,17 @@ target 'polo' do
     )
     # __apply_Xcode_12_5_M1_post_install_workaround(installer)
 
+    # Xcode 27 fails the build when any target is below iOS 15.0, and some pods' resource
+    # bundles still declare 9.0 to 14.0. Raise them to 15.1, the polo target's own deployment
+    # target and React Native's; going higher breaks the app's imports of pods raised past it.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |bc|
+        if Gem::Version.new(bc.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] || '15.1') < Gem::Version.new('15.1')
+          bc.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
+        end
+      end
+    end
+
 
     # See https://github.com/facebook/folly/issues/2297
     # Modify RCT-Folly Portability.h to disable coroutines
