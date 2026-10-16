@@ -115,11 +115,9 @@ export function useSyncLoop({ dispatch, settings, online, appState }) {
   const lofiDataSelector = useCallback((state) => selectLocalExtensionData(state, 'ham2k-lofi'), [])
   const lofiData = useSelector(lofiDataSelector)
 
-  // Phase out dev.lofi.ham2k.net
   useEffect(() => {
-    if (lofiData?.server === 'https://dev.lofi.ham2k.net') {
-      dispatch(setLocalExtensionData({ key: 'ham2k-lofi', server: 'https://lofi.ham2k.net' }))
-      resetSyncedStatus()
+    if (_isRetiredLoFiServer(lofiData?.server)) {
+      _moveOffRetiredLoFiServer({ dispatch }).catch(error => reportError('Error moving off a retired LoFi server', error))
     }
   }, [lofiData?.server, dispatch])
 
@@ -544,12 +542,29 @@ function _cursorWasRefused (response, side) {
   return !!(forSide && typeof forSide === 'object' && forSide.pagination && forSide.pagination.cursor)
 }
 
+// dev.lofi and test.lofi are gone: Cloudflare refuses TLS for them, so a device still pointed at
+// one fails every sync with "Network request failed" and never reaches any server at all.
+const RETIRED_LOFI_SERVERS = ['https://dev.lofi.ham2k.net', 'https://test.lofi.ham2k.net']
+
+function _isRetiredLoFiServer (server) {
+  return RETIRED_LOFI_SERVERS.includes(server?.replace(/\/+$/, ''))
+}
+
+// Everything is marked unsynced so it uploads to the official server, and the old server's sync
+// cursors are dropped along the way. The server only changes once that reset has succeeded: it is
+// what makes this run again, so switching first would leave a failed reset never retried, and the
+// log marked synced against a server that has none of it.
+async function _moveOffRetiredLoFiServer ({ dispatch }) {
+  await dispatch(resetSyncedStatus())
+  dispatch(setLocalExtensionData({ key: 'ham2k-lofi', server: 'https://lofi.ham2k.net' }))
+}
+
 function _delayAfterSyncErrors (count) {
   return (GLOBAL.syncLoopDelay || DEFAULT_SYNC_LOOP_DELAY) + ((2 ** Math.min(count, MAX_BACKOFF_DOUBLINGS)) * 1000)
 }
 
 // Exported for tests; not part of this module's interface.
-export { _delayAfterSyncErrors, _nextSyncCursor, _backfillFallbackMillis, _cursorWasRefused, _scheduleNextSyncLoop }
+export { _delayAfterSyncErrors, _nextSyncCursor, _backfillFallbackMillis, _cursorWasRefused, _scheduleNextSyncLoop, _isRetiredLoFiServer, _moveOffRetiredLoFiServer }
 
 let nextSyncLoopInterval = 0
 let lastDebouncedSync = 0
