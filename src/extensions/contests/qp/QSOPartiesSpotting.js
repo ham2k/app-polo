@@ -20,8 +20,8 @@ const DEBUG = false
 const APRS_SERVER = 'https://ametx.com:8888'
 const MOBILE_TRACKER_SERVER = 'https://mobiletracker.stateqso.com'
 
-// const PARTY_HUB_SERVER = 'http://qsopartyhub.com'
-const PARTY_HUB_SERVER = 'https://test.lofi.ham2k.net/ham2k-proxy/qsopartyhub'
+// The Hub serves plain http only; this is the services Worker's https route to it, the same one HaLo uses.
+const PARTY_HUB_SERVER = 'https://services.ham2k.net/qsopartyhub.com'
 
 // The QSO Party Hub names a party's pages after its short unless the party says otherwise
 // (`qsoPartyHubName`), and does not always name both pages alike: California's spots are
