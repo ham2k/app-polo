@@ -7,13 +7,28 @@ headings — the skills reference them by name.
 
 ## Repo
 
-- **origin**: `ham2k/app-polo` (`git@github.com:ham2k/app-polo.git`) — single
-  remote for source. A second remote, `app-polo-dist`
-  (`git@github.com:ham2k/app-polo-dist.git`), also exists locally; nothing in
-  this profile pushes to it — see *Deploy and publishing* if that turns out
-  to matter.
-- **base branch**: `main` on `origin`, the only base. Branch off
-  `origin/main`, never off local `main` or whatever is checked out.
+- **origin**: `ham2k/app-polo` (`git@github.com:ham2k/app-polo.git`) — the
+  public source repo. `main` lives here.
+- **app-polo-dist**: `ham2k/app-polo-dist` (`git@github.com:ham2k/app-polo-dist.git`)
+  — private. Holds the `dist/release-<month>` branches (`dist/release-october`
+  is current as of 2026-11-13), which carry the distribution-only code
+  (`src/distro/ham2kDistributionConfig/`: RevenueCat, Sentry, TelemetryDeck,
+  CodePush) and a tracked `.env` with live secrets. Push `dist/*` only here,
+  never to `origin`; GitHub push protection rightly blocks it there.
+- **base branch**: the current dist branch, not `main`. Work lands on
+  `dist/release-<month>` first; changes that don't touch distro-specific code
+  are cherry-picked to `main` afterwards, one way only. Split a change that
+  spans both into a distro commit and a public commit, so the public one picks
+  across on its own. Code under `src/distro/ham2kDistributionConfig/` exists
+  only on the dist branches, so a task there has no `main` side at all. Cut a
+  task branch from `app-polo-dist/dist/release-<month>`, never from local
+  branches or whatever is checked out; the main checkout usually has the dist
+  branch out for Metro and release builds. A new month's branch is cut by the
+  developer, not by an agent.
+- **versions and release notes**: `package.json`'s version and
+  `RELEASE-NOTES.json` are edited on the dist branch as each release is cut
+  and never flow back, so `main` is always behind. Read them from the dist
+  branch before any bump.
 - **CI**: GitHub Actions `node-tests.yml` — runs `npm ci && npm test -- --ci`
   (Jest only, no lint) on every `pull_request` and on `push` to `main`. Work
   stays local; a push to `origin` is a backup, not a review request.
@@ -119,10 +134,14 @@ standard pattern, confirm the PID's cwd before killing anything.
 - **what a push to `main` triggers**: nothing beyond CI (confirmed by the
   developer, 2026-08-11) — `node-tests.yml` runs Jest; no deploy, publish,
   or release step fires automatically from a push to `main` in this repo.
-- **merge-time hazards**: none identified yet in this profile. The
-  `app-polo-dist` remote exists locally but no automation here pushes to it
-  — if a future session finds out otherwise, update this section.
-- **maintainer-only acts**: none identified yet.
+- **what a push to `app-polo-dist` triggers**: nothing; it's backup and
+  sharing. Builds, store uploads and CodePush releases are run by the
+  developer by hand, never by an agent.
+- **merge-time hazards**: `main` is public. A cherry-pick from a dist branch
+  must carry nothing from `src/distro/ham2kDistributionConfig/`, `.env`, or
+  other dist-only files, and its message is published as written.
+- **maintainer-only acts**: cutting a new `dist/release-<month>` branch,
+  bumping the version, builds and releases.
 
 ## Conventions
 
