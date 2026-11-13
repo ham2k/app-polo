@@ -1,0 +1,21 @@
+diff --git a/node_modules/@shopify/flash-list/dist/recyclerview/components/StickyHeaders.js b/node_modules/@shopify/flash-list/dist/recyclerview/components/StickyHeaders.js
+index c60f673..44aa341 100644
+--- a/node_modules/@shopify/flash-list/dist/recyclerview/components/StickyHeaders.js
++++ b/node_modules/@shopify/flash-list/dist/recyclerview/components/StickyHeaders.js
+@@ -25,7 +25,15 @@ export const StickyHeaders = ({ stickyHeaderIndices, stickyHeaderOffset, renderI
+         if (lengthInvalid) {
+             return;
+         }
+-        const adjustedScrollOffset = recyclerViewManager.getLastScrollOffset();
++        // Ham2K patch: a list too short to scroll is always at its top. scrollToIndex steps
++        // this offset toward its target before the native scroll; when the native list cannot
++        // move, no scroll event corrects the offset, and the pick lands on a later header than
++        // the one on screen. Only the unscrollable case is pinned: a scrollable list's native
++        // scroll reports its real offset, and getMaxScrollOffset leaves out the footer, so
++        // capping it there would drop headers the list can reach.
++        const adjustedScrollOffset = recyclerViewManager.hasLayout() && recyclerViewManager.getMaxScrollOffset() === 0
++            ? -recyclerViewManager.firstItemOffset
++            : recyclerViewManager.getLastScrollOffset();
+         // Binary search for current sticky index
+         const currentIndexInArray = findCurrentStickyIndex(sortedIndices, adjustedScrollOffset + stickyHeaderOffset, (index) => recyclerViewManager.getLayout(index).y);
+         const newStickyIndex = (_a = sortedIndices[currentIndexInArray]) !== null && _a !== void 0 ? _a : -1;
