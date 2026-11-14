@@ -15,6 +15,13 @@ Each of these handlers can suggest zero or more export options, for which they p
 - A name template (e.g. "{{op.date}} {{op.call}} {{log.ref}}")
 - A title template (e.g. "{{log.call}} at {{log.ref}} on {{op.date}}")
 - A templateData object (a set of key-value pairs that are passed to the name and title templates)
+- Optionally, a `refKey`, which makes the option one file of several its reference offers
+- Optionally, an `exportRef`, the reference the file is for, when not the one that offered it;
+  it also selects the QSOs, those of the segments that include it (all of them when it has no `ref`)
+- Optionally, `sectionRefs`, which select the QSOs instead: those of the segments that include every one
+
+Among one station's files, two with the same name are not both kept: the later one, by priority,
+gets a `-2` suffix.
 
 PoLo provides a set of general name and title templates:
 - RefActivityBaseNameNormal: `2025-01-01 N0CALL at XX-123`
@@ -146,15 +153,15 @@ function getExportOptionsForOperation({ operation, qsos, settings }) {
       const options = (handler.suggestExportOptions({ operation, qsos, ref, settings }) ?? []).filter(x => x)
 
       for (const option of options) {
-        const refKey = handler.keyForRef ? handler.keyForRef(ref) : `${ref.type}-${ref.ref}`
+        // An option with a `refKey` of its own is one file among several the
+        // same ref offers, such as a state-park event's file per park.
+        const keyFor = (r) => option.refKey ?? (handler.keyForRef ? handler.keyForRef(r) : `${r.type}-${r.ref}`)
+        const refKey = keyFor(ref)
         const optionKey = `${handler.key}-${option.format}-${option.exportType ?? 'export'}`
         const combinedKey = `${optionKey}-${refKey}`
         exportOptions[combinedKey] = exportOptions[combinedKey] || { optionKey, refKey, handler, option, refs: [] }
 
-        const existingRef = exportOptions[combinedKey]?.refs?.find(r => {
-          const existingRefKey = handler.keyForRef ? handler.keyForRef(r) : `${r.type}-${r.ref}`
-          return existingRefKey === refKey
-        })
+        const existingRef = exportOptions[combinedKey]?.refs?.find(r => keyFor(r) === refKey)
         if (!existingRef) {
           exportOptions[combinedKey].refs.push(ref)
         }
@@ -192,7 +199,10 @@ export function dataExportOptions({ operation, qsos, settings, ourInfo }) {
     const data = extraDataForTemplates({ settings })
 
     for (const originalRef of refs) {
-      const ref = handler?.decorateRefForExport ? handler.decorateRefForExport(originalRef) : originalRef
+      // `exportRef` is the ref the file is for when it is not the one that
+      // offered it. It also picks the QSOs: only those from segments that
+      // include it, or all of them for a ref with no `ref` value.
+      const ref = option.exportRef ?? (handler?.decorateRefForExport ? handler.decorateRefForExport(originalRef) : originalRef)
       const context = templateContextForOneExport({ option, settings, operation, ourInfo, handler, ref })
 
       let title
@@ -227,7 +237,19 @@ export function dataExportOptions({ operation, qsos, settings, ourInfo }) {
     }
   }
   if (DEBUG) console.log('dataExportOptions', exports)
-  return exports.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
+  exports.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
+
+  // Each file is written to a path named after it, so two files with one name
+  // would leave only the second. The later, lower-priority one is renamed.
+  const fileNames = new Set()
+  for (const thisExport of exports) {
+    const [, stem, extension] = thisExport.fileName.match(/^(.*?)(\.[^.]*)?$/)
+    for (let n = 2; fileNames.has(thisExport.fileName); n++) {
+      thisExport.fileName = `${stem}-${n}${extension ?? ''}`
+    }
+    fileNames.add(thisExport.fileName)
+  }
+  return exports
 }
 
 export function compileTemplateForOperation(template, { settings }) {

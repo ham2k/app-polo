@@ -18,11 +18,9 @@ Callsign variations, such as /P and /M, count as unique.
 
 Minimum log requirement is call, band and mode. Frequency and signal reports are not needed.
 
-Uses ADIF logs with `SIG`, `SIG_INFO` and `MY_SIG`, `MY_SIG_INFO`.
+Uses ADIF logs, reading `MY_POTA_REF` and `POTA_REF` as comma-separated lists of parks: one file covers every park of an n-fer, with one record per QSO, including a park-to-park QSO with a station at several parks. `SIG_INFO` and `MY_SIG_INFO` name only the first park.
 
-QSOs with multiple refrences should be duplicated and logged as separate QSOs.
-
-ADIF also provides `POTA_REF` and `MY_POTA_REF` but those are not yet used by the POTA program.
+The Florida, Georgia and Texas state-park events count a record per hunted park instead, so their own ADIF files, one per park of the event, repeat a QSO for each park hunted.
 
 ---
 

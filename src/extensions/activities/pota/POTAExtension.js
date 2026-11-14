@@ -5,7 +5,7 @@ import { bandForFrequency } from '@ham2k/lib-operation-data'
 import { parseCallsign } from '@ham2k/lib-callsigns'
 import { gridToLocation, distanceOnEarth } from '@ham2k/lib-geo-tools'
 import { annotateFromCountryFile } from '@ham2k/lib-country-files'
-import { filterNearDupes, filterRefs, findRef, mergeRefs, refsToString } from '@ham2k/lib-qson-tools'
+import { filterNearDupes, filterQSOsWithSectionRefs, filterRefs, findRef, mergeRefs, refsToString } from '@ham2k/lib-qson-tools'
 
 import { loadDataFile, removeDataFile } from '../../../store/dataFiles/actions/dataFileFS'
 
@@ -277,13 +277,25 @@ const ReferenceHandler = {
     }
   },
 
-  suggestExportOptions: ({ operation, ref, settings }) => {
+  // Every park the operation activates shares one option, and so one file.
+  keyForRef: () => Info.key,
+
+  // POTA's uploader reads MY_POTA_REF and POTA_REF as comma-separated lists, so
+  // one file covers every park of an n-fer, and every segment of a rove.
+  suggestExportOptions: ({ operation, qsos, ref, settings }) => {
     if (ref?.type === Info.activationType && ref?.ref) {
+      const parks = activatedParks({ operation, qsos })
+      const names = parks.map(park => park.name).filter(x => x).join(', ')
       return [{
         format: 'adif',
         exportType: `${Info.key}-activator`,
         exportName: 'POTA Activation',
-        exportData: { refs: [ref] }, // exports only see this one ref
+        // A ref with no park: one naming a park would narrow the file to that
+        // park's segments (`generateExportsForOptions`).
+        exportRef: { type: Info.activationType },
+        // Each QSO names the parks of its own segment.
+        combineSegmentRefs: true,
+        templateData: { ref: parks.map(park => park.ref).join(','), refName: names, refLabel: names, refShortName: names, refShortLabel: names },
         nameTemplate: '{{>RefActivityName}}',
         titleTemplate: '{{>RefActivityTitle}}'
       }]
@@ -304,26 +316,7 @@ const ReferenceHandler = {
     return fields
   },
 
-  adifFieldCombinationsForOneQSO: ({ qso, operation }) => {
-    const huntingRefs = filterRefs(qso, Info.huntingType)
-    const rawActivationRef = findRef(operation, Info.activationType)
-    const activationRef = rawActivationRef?.ref ? rawActivationRef : undefined
-    let activationFields = []
-    if (activationRef) {
-      activationFields = [
-        { MY_SIG: 'POTA' }, { MY_SIG_INFO: activationRef.ref }, { MY_POTA_REF: activationRef.ref }
-      ]
-    }
-
-    if (huntingRefs.length > 0) {
-      return huntingRefs.map(huntingRef => [
-        ...activationFields,
-        { SIG: 'POTA' }, { SIG_INFO: huntingRef.ref }, { POTA_REF: huntingRef.ref }
-      ])
-    } else {
-      return [activationFields]
-    }
-  },
+  adifFieldCombinationsForOneQSO: (params) => potaADIFFieldCombinations(params),
 
   scoringForQSO: generateActivityScorer({ info: Info }),
   accumulateScoreForDay: generateActivityDailyAccumulator({ info: Info }),
@@ -432,6 +425,38 @@ const ReferenceHandler = {
 
     return score
   }
+}
+
+// POTA's own file (`mainHandler`) is one record per contact, listing every
+// park. A file that builds its records from POTA's — the state-park events' —
+// has one record per hunted park, each naming its park in SIG_INFO: those
+// sponsors read SIG_INFO, and count a record per park. A contact from a segment
+// that activated no park is in neither.
+export function potaADIFFieldCombinations ({ qso, operation, mainHandler }) {
+  if (!filterRefs(operation, Info.activationType).some(ref => ref?.ref)) return false
+
+  const fields = ReferenceHandler.adifFieldsForOneQSO({ qso, operation })
+  const huntingRefs = filterRefs(qso, Info.huntingType).filter(ref => ref?.ref)
+  if (mainHandler || huntingRefs.length < 2) return [fields]
+
+  const activationFields = fields.filter(field => Object.keys(field)[0].startsWith('MY_'))
+  return huntingRefs.map(huntingRef => [
+    ...activationFields,
+    { SIG: 'POTA' }, { SIG_INFO: huntingRef.ref }, { POTA_REF: huntingRef.ref }
+  ])
+}
+
+// The parks of the segments with contacts, once each, in the order the
+// segments come; only segments that include every one of `withSectionRefs`.
+// An operation with no contacts yet has the parks it starts with.
+export function activatedParks ({ operation, qsos, withSectionRefs }) {
+  const parks = []
+  const add = (refs) => filterRefs(refs ?? [], Info.activationType).forEach(ref => {
+    if (ref?.ref && !parks.find(park => park.ref === ref.ref)) parks.push(ref)
+  })
+  filterQSOsWithSectionRefs({ qsos: qsos ?? [], operation, withSectionRefs, filter: ({ sectionRefs }) => add(sectionRefs) })
+  if (!(qsos ?? []).some(qso => !qso.event && !qso.deleted)) add(operation?.refs)
+  return parks
 }
 
 function _simplifyPOTAStates (locationDesc) {

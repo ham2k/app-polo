@@ -7,6 +7,7 @@ import { superModeForMode } from '@ham2k/lib-operation-data'
 import { filterRefs, findRef, filterNearDupes, replaceRef, replaceRefs } from '@ham2k/lib-qson-tools'
 
 import { H2kTextInputWithSuggestions } from '../../../ui'
+import { activatedParks, potaADIFFieldCombinations } from '../../activities/pota/POTAExtension'
 
 import { Info } from './StateParksInfo'
 import { ActivityOptions } from './StateParksActivityOptions'
@@ -92,7 +93,7 @@ const ReferenceHandler = {
     }
   },
 
-  suggestExportOptions: ({ operation, ref, settings }) => {
+  suggestExportOptions: ({ operation, qsos, ref, settings }) => {
     const sp = spData({ ref })
 
     if (sp.options?.exportCabrillo) {
@@ -104,8 +105,38 @@ const ReferenceHandler = {
         templateData: { handlerShortName: sp.short, handlerName: sp.name }
       }]
     } else {
-      // Uses regular POTA exports
+      // One file per park of the event, named as POTA names a single park's
+      // file. POTA's own file lists every park in one record, and these
+      // sponsors count a record per park, so the records are POTA's split per
+      // hunted park.
+      return activatedParks({ operation, qsos, withSectionRefs: [ref] }).filter(park => sp.parks[park.ref]).map(park => ({
+        format: 'adif',
+        exportType: 'state-parks-adif',
+        exportName: `${sp.name}: ${park.ref}`,
+        refKey: `${sp.key}-${park.ref}`,
+        exportRef: park,
+        // The contacts of the segments that are both in the event and at this park.
+        sectionRefs: [ref, park],
+        // The file claims this park alone, in every segment.
+        exportData: { refs: [ref, park] },
+        templateData: { handlerShortName: sp.short, handlerName: sp.name },
+        nameTemplate: '{{>RefActivityName}}',
+        titleTemplate: '{{>RefActivityTitle}}',
+        // Ahead of POTA's file, which for a single park has this very name: a
+        // later file with a name already taken is the one renamed.
+        priority: 1
+      }))
     }
+  },
+
+  // The exchange is in the general fields already (SRX_STRING, STX_STRING);
+  // a record lists each field once.
+  adifFieldCombinationsForOneQSO: ({ qso, operation, ...rest }) => {
+    const combinations = potaADIFFieldCombinations({ qso, operation, ...rest, mainHandler: false })
+    if (!combinations) return false
+
+    const sp = spData({ ref: findRef(operation, Info.key) })
+    return combinations.map(combination => [{ CONTEST_ID: sp.key }, ...combination])
   },
 
   adifFieldsForOneQSO: ({ qso, operation }) => {

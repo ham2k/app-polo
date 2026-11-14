@@ -34,7 +34,7 @@ export const generateExportsForOptions = (uuid, exports, options = {}) => async 
 
     if (DEBUG) console.log('-- this export qsos', [...qsos])
     if (DEBUG) console.log('-- this export ref', thisExport.ref)
-    qsos = filterQSOsWithSectionRefs({ qsos, operation: operationData, withSectionRefs: [thisExport.ref], withEvents: true })
+    qsos = filterQSOsWithSectionRefs({ qsos, operation: operationData, withSectionRefs: thisExport.sectionRefs ?? [thisExport.ref], withEvents: true })
 
     if (DEBUG) console.log('-- filtered qsos', [...qsos])
 
