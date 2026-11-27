@@ -118,7 +118,7 @@
       "errorSavingExport": "Não foi possível guardar o ficheiro",
       "logStashDialogTitle": "Arquivo de Ficheiros do Ham2K",
       "logStashDialogIntro": "O PoLo irá enviar os seus ficheiros para os servidores do Ham2K e pode descarregar de qualquer navegador.",
-      "logStashDialogTiers": "As contas gratuitas só podem manter um stash de cada vez. Os assinantes podem manter quantos quiserem.",
+      "logStashDialogTiers": "As contas gratuitas só podem manter um stash de cada vez. Quem subscrever pode manter quantos quiserem.",
       "logStashDialogSubscribe": "Subscrever",
       "exportUpsellTitle": "Esta operação também foi guardada no nosso Serviço de Sincronização na Nuvem",
       "exportUpsellBody": "Esta cópia de segurança é gratuita, mas, se subscrever, pode sincronizá-la em vários dispositivos e aceder-lhe à velocidade máxima.",
@@ -133,7 +133,7 @@
       "exportOptionsInfoSave-md": "A opção **Guardar** grava os seus ficheiros diretamente numa pasta no seu dispositivo, sem passar por outra aplicação.",
       "exportOptionsInfoSelection-md": "Estas opções aplicam-se a todos os ficheiros que selecionou abaixo. Também pode tocar em qualquer ficheiro individual para partilhar apenas esse.",
       "freeTierRecentUploadTitle": "Envio recente será substituído",
-      "freeTierRecentUploadMessage": "Enviou \"{{name}}\" há menos de 6 horas e ainda não foi descarregado. Enviar agora irá substituí-lo. Quer esperar em vez disso?",
+      "freeTierRecentUploadMessage": "Enviou \"{{name}}\" há menos de 6 horas e ele ainda não foi descarregado. Enviar agora irá substituí-lo. Prefere aguardar?",
       "freeTierRecentUploadConfirm": "Enviar assim mesmo",
       "errorSendingToLogStash": "Não foi possível enviar Ficheiros do Arquivo do Ham2K",
       "sentToLogStash": "Enviado para o Arquivo de Ficheiros do Ham2K",
@@ -359,7 +359,7 @@
       },
       "showCommaInNumbersRow": {
         "title": "Vírgula na linha de números",
-        "descriptionOn": "A incluir uma tecla de vírgula",
+        "descriptionOn": "Incluir a tecla de vírgula",
         "descriptionOff": "Sem tecla de vírgula"
       },
       "vibrateNumbersRow": {
@@ -868,7 +868,7 @@
       "frequencyLabel": "Frequência",
       "bandMissing": "Banda???",
       "modeMissing": "Modo???",
-      "modeOutOfBand": "Fora da faixa",
+      "modeOutOfBand": "Fora da banda",
       "radioControls-a11y": "Controles de Rádio {{parts}}",
       "notesLabel": "Notas",
       "notesLabel-a11y": "Notas",

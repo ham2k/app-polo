@@ -81,7 +81,7 @@
       "removeActivity": "Verwijder {{activity}} van deze activatie",
       "activityHasNoOptions": "Deze activiteit heeft geen opties.",
       "activityNotEnabled": "Activiteit \"{{name}}\" is niet ingeschakeld.",
-      "lookInSettings": "Zoek ernaar in Instellingen > App-functies"
+      "lookInSettings": "Zoek ernaar in Instellingen > App functies"
     },
     "operationData": {
       "title": "Activatie Gegevens",
@@ -514,9 +514,9 @@
         "dialogTitle": "QRZ.com Account",
         "pleaseEnterDetails": "Voer de gegevens voor uw QRZ.com account in:",
         "loginLabel": "Inloggen (uw roepnaam)",
-        "loginPlaceholder": "Uw login",
+        "loginPlaceholder": "uw login",
         "passwordLabel": "Wachtwoord",
-        "passwordPlaceholder": "Uw wachtwoord",
+        "passwordPlaceholder": "uw wachtwoord",
         "checkCredentials": "Bevestig Referenties"
       }
     },
@@ -538,11 +538,11 @@
       "syncService.enabled": "Ingeschakeld",
       "syncService.disabled": "Uitgeschakeld",
       "syncServiceDialog": {
-        "title": "Ham2K Log Filer Synchronisatieservice",
+        "title": "Ham2K Log File Synchronisatieservice",
         "custom": "Aangepast"
       },
       "syncLinkingDialog": {
-        "title": "Ham2K Log Filer Sync Service",
+        "title": "Ham2K Log File Sync Service",
         "enterCode": "Voer de code in die op het andere apparaat wordt weergegeven om het aan dit account te koppelen.",
         "linkExpired": "Het verzoek is verlopen. Probeer het opnieuw.",
         "areYouSure-md": "Weet je zeker dat je \"**{{device}}**\" aan dit account wilt koppelen?",
@@ -598,7 +598,7 @@
       },
       "syncAccountDialog": {
         "title": "Ham2K LoFi Account",
-        "changeEmailText": "Wijzig het herstel-e-mailadres voor dit account:",
+        "changeEmailText": "Wijzig het herstel e-mailadres voor dit account:",
         "setEmailText": "Stel een e-mail in voor uw account. Hiermee kunt u het identificeren en later gemakkelijker herstellen.",
         "emailAddressLabel": "E-mailadres",
         "linkWithOtherButton": "Een ander account gebruiken",
@@ -609,7 +609,7 @@
         "confirmLinkPost-md": "Als je geen toegang hebt tot een ander apparaat dat aan dit account is gekoppeld, kun je:",
         "accountNotFound": "Account niet gevonden.",
         "connectViaEmailButton": "Verbinden via e-mail",
-        "linkViaQRAccountText": "Scan deze QR-code vanaf een apparaat met een bestaand Ham2K LoFi-account",
+        "linkViaQRAccountText": "Scan deze QR-code vanaf een apparaat met een bestaand Ham2K LoFi account",
         "linkViaQRButton": "Verbinden via QR-code",
         "confirmViaEmailButton": "Bevestig via e-mail",
         "changeAccountButton": "Account wijzigen",

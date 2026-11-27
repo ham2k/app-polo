@@ -215,7 +215,7 @@ export default function CreditsSettingsScreen ({ navigation, splitView }) {
           />
           <H2kListItem
             title={t('general.languages.ro', 'Romanian')}
-            description={'YO3GND Richard, YO3GNU Andrei, YO3BEE Bogdan'}
+            description={'YO3GNU Andrei (lead), YO3GND Richard, YO3BEE Bogdan'}
             leftIcon="earth"
           />
           <H2kListItem

@@ -118,9 +118,9 @@
       "errorSavingExport": "No se pudo guardar el archivo",
       "logStashDialogTitle": "Almacén de Ficheros Ham2K",
       "logStashDialogIntro": "PoLo cargará tus ficheros en los servidores de Ham2K y se podrán descargar desde cualquier navegador.",
-      "logStashDialogTiers": "Las cuentas gratuitas solo pueden conservar un fichero en File Stash a la vez. Los suscriptores pueden conservar tantos como quieran.",
+      "logStashDialogTiers": "Las cuentas gratuitas solo pueden archivar un fichero de cada vez. Los suscriptores pueden archivar tantos como quieran.",
       "logStashDialogSubscribe": "Suscripción",
-      "exportUpsellTitle": "Esta operación también se ha guardado en nuestro Servicio de sincronización en la nube",
+      "exportUpsellTitle": "Esta operación también se ha guardado en nuestro servicio de sincronización en la nube",
       "exportUpsellBody": "Esta copia de seguridad es gratuita, pero si te suscribes puedes sincronizarla entre varios dispositivos a toda velocidad.",
       "exportUpsellSupport": "Y lo que es más importante, tu suscripción apoya nuestros esfuerzos aquí en Ham2K.",
       "exportUpsellSubscribe": "Suscribirse",
@@ -349,48 +349,48 @@
       },
       "showNumbersRow": {
         "title": "Mostrar teclas de números",
-        "descriptionOn": "Mostrando teclas rápidas para números",
-        "descriptionOff": "No se muestra la fila de números"
+        "descriptionOn": "Mostrar teclas rápidas para números",
+        "descriptionOff": "No mostrar la fila de números"
       },
       "showExtraInNumbersRow": {
         "title": "Punto en teclas de números",
-        "descriptionOn": "Incluyendo teclas de punto y barra",
-        "descriptionOff": "Mostrando solo los números"
+        "descriptionOn": "Incluir teclas de punto y barra",
+        "descriptionOff": "Mostrar solo los números"
       },
       "showCommaInNumbersRow": {
         "title": "Coma en teclas de números",
-        "descriptionOn": "Incluyendo una tecla de coma",
+        "descriptionOn": "Incluir una tecla de coma",
         "descriptionOff": "Sin tecla de coma"
       },
       "vibrateNumbersRow": {
         "title": "Usar vibración en teclas de números",
-        "descriptionOn": "Vibrando al pulsar números",
+        "descriptionOn": "Vibrar al pulsar números",
         "descriptionOff": "Sin vibración al pulsar números"
       },
       "useMetricUnits": {
         "title": "Usar unidades métricas",
-        "descriptionOn": "Usando millas para las distancias",
-        "descriptionOff": "Usando kilómetros para las distancias"
+        "descriptionOn": "Usar millas para las distancias",
+        "descriptionOff": "Usar kilómetros para las distancias"
       },
       "keepDeviceAwake": {
         "title": "Mantener dispositivo encendido",
-        "descriptionOn": "Manteniendo la pantalla encendida",
-        "descriptionOff": "Permitiendo que la pantalla se bloquee como siempre"
+        "descriptionOn": "Mantener la pantalla encendida",
+        "descriptionOff": "Permitir que la pantalla se bloquee como siempre"
       },
       "useSplitViews": {
         "title": "Usar vistas divididas",
-        "descriptionOn": "Usando vistas divididas cuando la pantalla es lo bastante grande",
+        "descriptionOn": "Usar vistas divididas cuando la pantalla es lo bastante grande",
         "descriptionOff": "Sin usar vistas divididas"
       },
       "useGrid8": {
         "title": "Precisión de ubicación",
-        "descriptionOn": "Usando cuadrículas de 8 dígitos",
-        "descriptionOff": "Usando cuadrículas de 6 dígitos"
+        "descriptionOn": "Usar cuadrículas de 8 dígitos",
+        "descriptionOff": "Usar cuadrículas de 6 dígitos"
       },
       "smartKeyboard": {
         "title": "Funcionalidades de teclado inteligente",
-        "descriptionOn": "Usando funciones de teclado inteligente",
-        "descriptionOff": "Usando teclados más sencillos, por compatibilidad con algunos dispositivos"
+        "descriptionOn": "Usar funciones de teclado inteligente",
+        "descriptionOff": "Usar teclados más sencillos, por compatibilidad con algunos dispositivos"
       },
       "exportSettings": {
         "title": "Opciones para Exportar Datos",
@@ -401,13 +401,13 @@
       },
       "shareAppUsageData": {
         "title": "Compartir datos de uso de la aplicación",
-        "descriptionOn": "Compartiendo datos de uso, fallos y rendimiento para ayudarnos a mejorar la aplicación",
-        "descriptionOff": "Manteniendo privados los datos de uso de la aplicación.\nEl equipo de Ham2K no podrá detectar fallos u otros problemas."
+        "descriptionOn": "Compartir datos de uso, fallos y rendimiento para ayudarnos a mejorar la aplicación",
+        "descriptionOff": "Mantener privados los datos de uso de la aplicación.\nEl equipo de Ham2K no podrá detectar fallos u otros problemas."
       },
       "shareOperationData": {
         "title": "Compartir datos de operación",
-        "descriptionOn": "Compartiendo algunos datos de operación de forma pública y con otros usuarios",
-        "descriptionOff": "Manteniendo privados los datos de operación"
+        "descriptionOn": "Compartir algunos datos de operación de forma pública y con otros usuarios",
+        "descriptionOff": "Mantener privados los datos de operación"
       },
       "privacyPolicy": {
         "title": "Política de Privacidad",
@@ -422,24 +422,24 @@
       "title": "Configuración de Logging",
       "leftieMode": {
         "title": "Modo para zurdos",
-        "descriptionOn": "Usando el diseño para zurdos",
-        "descriptionOff": "Usando el diseño para diestros"
+        "descriptionOn": "Usar el diseño para zurdos",
+        "descriptionOff": "Usar el diseño para diestros"
       },
       "countryFlags": {
         "title": "Banderas de País",
-        "descriptionNone": "Sin mostrar banderas",
-        "descriptionAll": "Mostrando banderas para todos los contactos",
-        "descriptionDefault": "Mostrando banderas solo para contactos DX"
+        "descriptionNone": "No mostrar banderas",
+        "descriptionAll": "Mostrar banderas para todos los contactos",
+        "descriptionDefault": "Mostrar banderas solo para contactos DX"
       },
       "showBearing": {
         "title": "Mostrar Orientación",
-        "descriptionOn": "Mostrando el rumbo estimado hacia la estación",
+        "descriptionOn": "Mostrar el rumbo estimado hacia la estación",
         "descriptionOff": "Sin mostrar información de rumbo"
       },
       "showReverseBearing": {
         "title": "Mostrar también el rumbo inverso",
-        "descriptionOn": "Mostrando también el rumbo desde la estación, como \"45° / 225°\"",
-        "descriptionOff": "Mostrando solo el rumbo hacia la estación"
+        "descriptionOn": "Mostrar también el rumbo desde la estación, como \"45° / 225°\"",
+        "descriptionOff": "Mostrar solo el rumbo hacia la estación"
       },
       "switchSignalReportOrder": {
         "title": "Intercambiar el orden de los reportes de señal",
@@ -453,13 +453,13 @@
       },
       "suggestDefaultOperator": {
         "title": "Sugerir operador por defecto",
-        "descriptionOn": "Usando {{operatorCall}} como operador en operaciones en las que el indicativo de estación es diferente",
-        "descriptionOff": "Sin sugerir un operador predeterminado, independientemente del indicativo de estación usado"
+        "descriptionOn": "Usar {{operatorCall}} como operador en operaciones en las que el indicativo de estación es diferente",
+        "descriptionOff": "No hay sugerencia para un operador predeterminado, independientemente del indicativo de estación usado"
       },
       "suggestTemplates": {
         "title": "Usar plantillas de operaciones",
-        "descriptionOn": "Sugiriendo plantillas para nuevas operaciones",
-        "descriptionOff": "Sin sugerir plantillas"
+        "descriptionOn": "Plantillas sugeridas para nuevas operaciones",
+        "descriptionOff": "Sin plantillas sugeridas"
       },
       "bandsModes": {
         "title": "Bandas y Modos",

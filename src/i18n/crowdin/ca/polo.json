@@ -118,7 +118,7 @@
       "errorSavingExport": "No s'ha pogut desar el fitxer",
       "logStashDialogTitle": "Ham2K File Stash",
       "logStashDialogIntro": "PoLo penjarà els teus fitxers als servidors de Ham2K i podràs descarregar-los des de qualsevol navegador.",
-      "logStashDialogTiers": "Els comptes gratuïts només poden conservar un element al Stash alhora. Els subscriptors en poden conservar tants com vulguin.",
+      "logStashDialogTiers": "Els comptes gratuïts només poden conservar un element emmagatzemat alhora. Els subscriptors en poden conservar tants com vulguin.",
       "logStashDialogSubscribe": "Subscriu-te",
       "exportUpsellTitle": "Aquesta operació també s'ha desat al nostre servei de sincronització al núvol",
       "exportUpsellBody": "Aquesta còpia de seguretat és gratuïta, però si t'hi subscrius la podràs sincronitzar entre diversos dispositius i accedir-hi a tota velocitat.",
@@ -133,7 +133,7 @@
       "exportOptionsInfoSave-md": "**Desa** escriu els teus fitxers directament en una carpeta del dispositiu, sense passar per una altra app.",
       "exportOptionsInfoSelection-md": "Aquestes opcions s'apliquen a tots els fitxers que has marcat a sota. També pots tocar qualsevol fitxer individual per compartir només aquell.",
       "freeTierRecentUploadTitle": "La pujada recent se substituirà",
-      "freeTierRecentUploadMessage": "Vas enviar \"{{name}}\" fa menys de 6 hores i encara no s'ha descarregat. Si l'envies ara, se substituirà. Vols esperar?",
+      "freeTierRecentUploadMessage": "Vas enviar\"{{name}}\" fa menys de 6 hores i encara no s'ha descarregat. Si el tornes a enviar ara, se substituirà. Vols esperar?",
       "freeTierRecentUploadConfirm": "Enviar igualment",
       "errorSendingToLogStash": "No s'ha pogut enviar a Ham2K File Stash",
       "sentToLogStash": "S'ha enviat a Ham2K File Stash",
@@ -151,8 +151,8 @@
         "duplicate": "Duplicat",
         "invalidBand": "Banda Invàlida",
         "ourGrid": "Falta la nostra ubicació",
-        "theirGrid": "Falta la quadrícula de l'altra estació",
-        "shortGrid": "La quadrícula és massa curta",
+        "theirGrid": "Falta la graella de l'altra estació",
+        "shortGrid": "La graella és massa curta",
         "newBand": "Banda Nova",
         "newMode": "Mode Nou",
         "newRef": "Referència Nova",
@@ -349,48 +349,48 @@
       },
       "showNumbersRow": {
         "title": "Mostra la fila de números",
-        "descriptionOn": "Es mostren botons ràpids per als números",
+        "descriptionOn": "Mostrant botons ràpids per als números",
         "descriptionOff": "No es mostra la fila de números"
       },
       "showExtraInNumbersRow": {
         "title": "Punt a la filera de números",
-        "descriptionOn": "S'inclouen les tecles de punt i barra inclinada",
-        "descriptionOff": "Es mostren només els números"
+        "descriptionOn": "Incloent les tecles de punt i barra inclinada",
+        "descriptionOff": "Mostrant només els números"
       },
       "showCommaInNumbersRow": {
         "title": "Coma a la filera de números",
-        "descriptionOn": "S'inclou una tecla de coma",
+        "descriptionOn": "Incloure una tecla de coma",
         "descriptionOff": "Sense coma"
       },
       "vibrateNumbersRow": {
         "title": "Activa la vibració a la fila de números",
-        "descriptionOn": "Vibra en prémer els números",
-        "descriptionOff": "No vibra en prémer els números"
+        "descriptionOn": "Vibrar en prémer els números",
+        "descriptionOff": "No vibrar en prémer els números"
       },
       "useMetricUnits": {
         "title": "Utilitza unitats mètriques",
-        "descriptionOn": "S'utilitzen milles per a les distàncies",
-        "descriptionOff": "S'utilitzen quilòmetres per a les distàncies"
+        "descriptionOn": "Utilitzar milles per a les distàncies",
+        "descriptionOff": "Utilitzar quilòmetres per a les distàncies"
       },
       "keepDeviceAwake": {
         "title": "Mantenir el dispositiu despert",
-        "descriptionOn": "Es manté la pantalla encesa",
-        "descriptionOff": "Es deixa que la pantalla es bloquegi com sempre"
+        "descriptionOn": "Mantenir la pantalla encesa",
+        "descriptionOff": "Deixar que la pantalla es bloquegi com sempre"
       },
       "useSplitViews": {
         "title": "Utilitza vistes dividides",
-        "descriptionOn": "S'utilitzen vistes dividides quan la pantalla és prou gran",
-        "descriptionOff": "No s'utilitzen vistes dividides"
+        "descriptionOn": "Utilitzar vistes dividides quan la pantalla és prou gran",
+        "descriptionOff": "No utilitzar vistes dividides"
       },
       "useGrid8": {
         "title": "Ubicació d'alta precisió",
-        "descriptionOn": "S'utilitzen quadrícules de 8 dígits",
-        "descriptionOff": "S'utilitzen quadrícules de 6 dígits"
+        "descriptionOn": "Utilitzar graelles de 8 dígits",
+        "descriptionOff": "No utilitzar graelles de 6 dígits"
       },
       "smartKeyboard": {
         "title": "Característiques del teclat intel·ligent",
-        "descriptionOn": "S'utilitzen les funcions de teclat intel·ligent",
-        "descriptionOff": "S'utilitzen teclats més senzills, per compatibilitat amb alguns dispositius"
+        "descriptionOn": "Utilitzar les funcions de teclat intel·ligent",
+        "descriptionOff": "Utilitzar teclats més senzills, per compatibilitat amb alguns dispositius"
       },
       "exportSettings": {
         "title": "Exportar configuració",
@@ -401,13 +401,13 @@
       },
       "shareAppUsageData": {
         "title": "Compartir dades d'ús de l'aplicació",
-        "descriptionOn": "Es comparteixen dades d'ús, fallades i rendiment per ajudar-nos a millorar l'aplicació",
-        "descriptionOff": "Es mantenen privades les dades d'ús de l'aplicació.\nL'equip de Ham2K no podrà detectar fallades ni altres incidències."
+        "descriptionOn": "Compartir dades d’ús, d’errors i de rendiment per ajudar-nos a millorar l’aplicació",
+        "descriptionOff": "Mantenint privades les dades d'ús de l'aplicació.\nL'equip de Ham2K no podrà detectar fallades ni altres incidències."
       },
       "shareOperationData": {
         "title": "Comparteix dades d'operació",
-        "descriptionOn": "Es comparteixen algunes dades d'operació públicament i amb altres usuaris",
-        "descriptionOff": "Es mantenen privades les dades d'operació"
+        "descriptionOn": "Compartir públicament i amb altres usuaris algunes dades d'operació",
+        "descriptionOff": "Mantenir privades les dades d'operació"
       },
       "privacyPolicy": {
         "title": "Política de privacitat",
@@ -422,12 +422,12 @@
       "title": "Configuració del registre",
       "leftieMode": {
         "title": "Mode esquerrà",
-        "descriptionOn": "S'utilitza la disposició per a esquerrans",
-        "descriptionOff": "S'utilitza la disposició per a dretans"
+        "descriptionOn": "Utilitzar la disposició per a esquerrans",
+        "descriptionOff": "Utilitzar la disposició per a dretans"
       },
       "countryFlags": {
         "title": "Banderes del país",
-        "descriptionNone": "No es mostra cap bandera",
+        "descriptionNone": "No mostrar cap bandera",
         "descriptionAll": "Es mostren banderes per a tots els contactes",
         "descriptionDefault": "Es mostren banderes només per als contactes DX"
       },
@@ -453,13 +453,13 @@
       },
       "suggestDefaultOperator": {
         "title": "Suggerir operador predeterminat",
-        "descriptionOn": "S'utilitza {{operatorCall}} com a operador en operacions en què l'indicatiu d'estació és diferent",
-        "descriptionOff": "No es suggereix cap operador predeterminat, independentment de l'indicatiu d'estació utilitzat"
+        "descriptionOn": "Utilitzar {{operatorCall}} com a operador en operacions en què l'indicatiu d'estació és diferent",
+        "descriptionOff": "No suggerir cap operador predeterminat, independentment de l’indicatiu d’estació utilitzat"
       },
       "suggestTemplates": {
         "title": "Utilitza plantilles d'operació",
-        "descriptionOn": "Es suggereixen plantilles per a operacions noves",
-        "descriptionOff": "No es suggereixen plantilles"
+        "descriptionOn": "Suggerir plantilles per a operacions noves",
+        "descriptionOff": "No suggerir plantilles"
       },
       "bandsModes": {
         "title": "Bandes i Modes",
@@ -754,8 +754,8 @@
       "exportTypes": "Tipus d'exportació",
       "customTemplates": "Plantilles personalitzades",
       "defaultTemplates": "Plantilles per defecte",
-      "customTemplatesDescription": "S'utilitzen plantilles personalitzades per a aquesta exportació",
-      "defaultTemplatesDescription": "S'utilitzen les plantilles predeterminades",
+      "customTemplatesDescription": "Utilitzar plantilles personalitzades per a aquesta exportació",
+      "defaultTemplatesDescription": "Utilitzar les plantilles predeterminades",
       "includePrivateData": "Inclou dades privades",
       "ignoreLookupData": "Ignora les dades de cerca",
       "fileNameTemplate": "Plantilla de nom de fitxer",
@@ -764,10 +764,10 @@
       "adifComments": "Comentaris ADIF QSO",
       "adifQslMessage": "Missatge ADIF QSL",
       "templateHelpTitle": "Ajuda de plantilles",
-      "includePrivateDataDescription": "S'inclouen noms, notes, adreces, etc.",
-      "excludePrivateDataDescription": "S'exclouen noms, notes, adreces, etc.",
-      "ignoreLookupDataDescription": "S'ignoren les dades dels serveis de consulta com QRZ.com",
-      "useLookupDataDescription": "S'inclouen les dades dels serveis de consulta com QRZ.com",
+      "includePrivateDataDescription": "Incloure noms, notes, adreces, etc.",
+      "excludePrivateDataDescription": "Excloure noms, notes, adreces, etc.",
+      "ignoreLookupDataDescription": "Ignorar les dades dels serveis de consulta com QRZ.com",
+      "useLookupDataDescription": "Ignorar les dades dels serveis de consulta com QRZ.com",
       "templateHelp-md": "Alguns elements de plantilla d'exemple…\n\n### Exportació del Registre\nAtributs pel registre que s'està exportant\n`{{log.station}}` → `{{call}}` Estació per aquesta exportació\n`{{log.ref}}` → `XX-1234` Referència per aquesta exportació\n`{{log.refName}}` → `Exemple Parc Nacional` Nom de la referència per aquesta exportació\n`{{log.refShortName}}` → `Exemple PN` Nom curt de la referència per aquesta exportació\n`{{log.handlerType}}` → `pota` Tipus de gestor per aquesta exportació\n`{{log.handlerName}}` → `Parcs Sobre l'Aire` Nom del gestor per aquesta exportació\n`{{log.handlerShortName}}` → `POTA` Nom curt del gestor per aquesta exportació\n\n### Indicatius d'Operació\n`{{op.station}}` → `{{call}}` Primera estació per l'operació\n`{{op.operator}}` → `{{call}}` Operador per l'operació\n`{{op.allStations}}` → `{{call}}, {{otherCalls}}` Totes les estacions per l'operació\n`{{op.otherStations}}` → `{{otherCalls}}` Altres estacions per l'operació\n\n### Data d'Operació\n`{{op.date}}` → `{{date}}`\n`{{compact op.date}}` → `{{compactDate}}`\n\n### Altres Detalls d'Operació\n`{{op.title}}` → `a XX-1234, XXFF-0001`\n`{{op.userTitle}}` → `La Meva Operació Especial`\n`{{op.userNotes}}` → `Vàrem sortir aviat al matí…`\n`{{op.uuid}}` → `123e4567-e89b-12d3-a456-426614174000`\n`{{first8 op.uuid}}` → `123e4567`\n`{{op.grid}}` → `AA00` Quadre per aquesta operació\n\n### Informació QSO\n`{{qso.notes}}` → `Àudio terrible!`\n`{{qso.uuid}}` → `123e4567-e89b-12d3-a456-426614174000`\n`{{qso.their.sent}}` → `59` L'informe de senyal que van enviar\n`{{qso.our.sent}}` → `55` L'informe de senyal que vam enviar\n`{{qso.their.grid}}` → `FF99` El quadre que van reportar\n`{{qso.refs}}` → Una llista de totes les referències per al QSO (inclou tant les referències d'Operació com les Referències únicament del QSO)\n`{{first8 qso.uuid}}` → `123e4567`\n",
       "default": {
         "name": "Valors per defecte",

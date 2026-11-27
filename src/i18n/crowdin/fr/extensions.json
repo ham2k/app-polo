@@ -93,7 +93,7 @@
       }
     },
     "call-history": {
-      "name": "Historique des appels",
+      "name": "Historique des indicatifs",
       "description": "Télécharger l'ADIF historique et utiliser pour les recherches hors ligne"
     },
     "call-notes": {
@@ -453,7 +453,7 @@
         "error": "Erreur lors de la publication du spot de LLOTA",
         "serverResponse": "Le serveur a répondu avec l'erreur {{status}} : {{body}}"
       },
-      "exampleRefName": "Lac exemple",
+      "exampleRefName": "Un exemple de lac",
       "unknownRefName": "Lac inconnu",
       "noRefsNearby": "Aucun lac à proximité !"
     },
@@ -481,7 +481,7 @@
       }
     },
     "parksnpeaks": {
-      "name": "ParksnPeaks Repérage",
+      "name": "Repérage ParksnPeaks",
       "description": "Utilisé principalement en VK et ZL",
       "shortName": "PnP",
       "account": {
@@ -562,7 +562,7 @@
         "referencesHuntedCount_other": "{{fmtCount}} parcs chassés"
       },
       "loggingControl": {
-        "theirRefLabel": "Leur parc"
+        "theirRefLabel": "Leur parc POTA"
       },
       "postSpotAPI": {
         "error": "Erreur lors de la publication du spot POTA",
@@ -793,9 +793,9 @@
         "referencesHuntedCount_one": "1 château chassé",
         "referencesHuntedCount_other": "{{fmtCount}} châteaux chassés"
       },
-      "exampleRefName": "Château Exemple",
+      "exampleRefName": "Exemple de château",
       "unknownRefName": "Château Inconnu",
-      "noRefsNearby": "Aucun château à proximité!"
+      "noRefsNearby": "Aucun château à proximité !"
     },
     "wfd": {
       "name": "Winter Field Day",

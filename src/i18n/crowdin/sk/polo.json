@@ -359,7 +359,7 @@
       },
       "showCommaInNumbersRow": {
         "title": "Čiarka v riadku s číslami",
-        "descriptionOn": "Zahŕňa kláves čiarky",
+        "descriptionOn": "Zahŕňa klávesu čiarky",
         "descriptionOff": "Bez klávesy s čiarkou"
       },
       "vibrateNumbersRow": {

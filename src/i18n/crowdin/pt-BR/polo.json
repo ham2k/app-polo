@@ -359,7 +359,7 @@
       },
       "showCommaInNumbersRow": {
         "title": "Vírgula na linha de números",
-        "descriptionOn": "Incluindo uma tecla de vírgula",
+        "descriptionOn": "Incluindo a tecla de vírgula",
         "descriptionOff": "Nenhum botão de vírgula"
       },
       "vibrateNumbersRow": {
@@ -868,7 +868,7 @@
       "frequencyLabel": "Frequência",
       "bandMissing": "Banda???",
       "modeMissing": "Modo???",
-      "modeOutOfBand": "Fora da faixa",
+      "modeOutOfBand": "Fora da banda",
       "radioControls-a11y": "Controles de Rádio {{parts}}",
       "notesLabel": "Notas",
       "notesLabel-a11y": "Notas",

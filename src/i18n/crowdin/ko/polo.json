@@ -3,7 +3,7 @@
     "start": {
       "credits": "KI2D & 친구들 제작",
       "Loading Extensions": "확장 파일 로딩 중",
-      "Development Build": "포터블 로거 개발 빌드",
+      "Development Build": "PoLo 개발 빌드",
       "messages": {
         "Reticulating splines": "스플라인 다듬는 중",
         "Tuning the antenna": "안테나 조정 중",
@@ -52,7 +52,7 @@
       "multipleOperatorsUsed-md": "이미 여러 OP 콜사인으로 로깅된 QSO가 있습니다: `{{operators}}`.\n\n`{{newOperator}}`가 새로운 QSO에 사용됩니다.",
       "whatIsTheCallsignUsedOnTheAir": "운용 시 사용한 콜사인?",
       "stationCallsign": "무선국 콜사인",
-      "whoIsOperatingTheStation": "운용하는 OP는 누구인가요? (선택 사항)",
+      "whoIsOperatingTheStation": "운용하는 오퍼레이터는 누구인가요? (선택 사항)",
       "operatorCallsign": "오퍼레이터 콜사인",
       "multiStationOperation": "여러 무선국에서 함께 운용하나요?",
       "multiStationOperationYes": "예 - 이 무선국은 함께 운용하는 여러 무선국 중 하나입니다",
@@ -118,7 +118,7 @@
       "errorSavingExport": "파일을 저장할 수 없습니다",
       "logStashDialogTitle": "Ham2K File Stash",
       "logStashDialogIntro": "PoLo가 파일을 Ham2K 서버에 업로드하며, 아무 브라우저에서나 다운로드할 수 있습니다.",
-      "logStashDialogTiers": "무료 계정은 한 번에 스태시 하나만 보관할 수 있습니다. 구독자는 원하는 만큼 보관할 수 있습니다.",
+      "logStashDialogTiers": "무료 계정은 한 번에 스태시 하나만 보관할 수 있습니다. 구독 시에는 원하는 만큼 보관할 수 있습니다.",
       "logStashDialogSubscribe": "구독하기",
       "exportUpsellTitle": "해당 운용이 클라우드 동기화 서비스에 저장되었습니다",
       "exportUpsellBody": "백업은 무료로 제공되지만, 구독 시 추가로 여러 기기에서 빠른 속도로 동기화 및 접속이 가능합니다.",
@@ -133,7 +133,7 @@
       "exportOptionsInfoSave-md": "**저장**은 다른 앱을 거치지 않고 파일을 기기의 폴더에 바로 저장합니다.",
       "exportOptionsInfoSelection-md": "이 옵션들은 선택한 모든 파일에 적용됩니다. 파일 하나만 탭하여 해당 파일만 공유할 수도 있습니다.",
       "freeTierRecentUploadTitle": "최근 업로드 항목이 대체됩니다",
-      "freeTierRecentUploadMessage": "\"{{name}}\"을(를) 보낸 지 6시간이 지나지 않았고 아직 다운로드되지 않았습니다. 지금 보내면 기존 파일이 대체됩니다. 대신 기다리시겠습니까?",
+      "freeTierRecentUploadMessage": "\"{{name}}\"을 보낸 지 6시간 이내이고, 다운로드되지 않았습니다. 지금 보내게 되면 기존 파일이 대체됩니다. 대신 기다리시겠습니까?",
       "freeTierRecentUploadConfirm": "어쨌든 보내기",
       "errorSendingToLogStash": "Ham2K File Stash로 보낼 수 없습니다",
       "sentToLogStash": "Ham2K File Stash로 보냈습니다",
@@ -151,7 +151,7 @@
         "duplicate": "중복",
         "invalidBand": "잘못된 밴드",
         "ourGrid": "내 위치 누락",
-        "theirGrid": "상대국 그리드 누락",
+        "theirGrid": "상대 그리드 누락",
         "shortGrid": "그리드가 너무 짧음",
         "newBand": "새로운 밴드",
         "newMode": "새로운 모드",
@@ -350,7 +350,7 @@
       "showNumbersRow": {
         "title": "숫자 입력 키보드 사용",
         "descriptionOn": "숫자 퀵 버튼 표시",
-        "descriptionOff": "숫자 행 표시하지 않음"
+        "descriptionOff": "숫자 키보드 표시하지 않음"
       },
       "showExtraInNumbersRow": {
         "title": "마침표와 슬래시 사용하기",
@@ -406,7 +406,7 @@
       },
       "shareOperationData": {
         "title": "운용 데이터 공유",
-        "descriptionOn": "일부 운용 데이터를 공개 및 다른 사용자와 공유",
+        "descriptionOn": "일부 운용 데이터 공개 및 다른 사용자와 공유",
         "descriptionOff": "운용 데이터 비공개 유지"
       },
       "privacyPolicy": {
@@ -428,18 +428,18 @@
       "countryFlags": {
         "title": "국가 깃발 표시",
         "descriptionNone": "깃발 표시하지 않음",
-        "descriptionAll": "모든 QSO에 깃발 표시 중",
+        "descriptionAll": "모든 QSO에 깃발 표시",
         "descriptionDefault": "DX QSO에만 깃발 표시"
       },
       "showBearing": {
         "title": "방위각 표시",
-        "descriptionOn": "스테이션까지의 예상 방위각 표시",
+        "descriptionOn": "예상 방위각 표시",
         "descriptionOff": "방위각 정보 표시하지 않음"
       },
       "showReverseBearing": {
-        "title": "역방위각도 표시",
-        "descriptionOn": "스테이션 기준 방위각도 \"45° / 225°\"처럼 표시",
-        "descriptionOff": "스테이션까지의 방위각만 표시"
+        "title": "L/P 방위각 함께 표시",
+        "descriptionOn": "방위각 \"45° / 225°\"처럼 표시",
+        "descriptionOff": "S/P 방위각만 표시"
       },
       "switchSignalReportOrder": {
         "title": "시그널 리포트 순서 변경",
@@ -448,13 +448,13 @@
       },
       "jumpAfterRST": {
         "title": "RST 입력 후 다음 필드로 자동 점프",
-        "descriptionOn": "RST 후 다음 필드로 이동",
+        "descriptionOn": "RST 입력 후 다음 필드로 이동",
         "descriptionOff": "자동으로 이동하지 않음"
       },
       "suggestDefaultOperator": {
         "title": "운용 시작 시 오퍼레이터 미리입력 제안",
-        "descriptionOn": "스테이션 콜사인이 다른 운용에서 {{operatorCall}}를 오퍼레이터로 사용",
-        "descriptionOff": "사용한 스테이션 콜사인과 관계없이 기본 오퍼레이터를 제안하지 않음"
+        "descriptionOn": "다른 콜사인을 사용하는 운용에서 {{operatorCall}}를 오퍼레이터로 사용",
+        "descriptionOff": "사용한 콜사인과 관계없이 기본 오퍼레이터를 제안하지 않음"
       },
       "suggestTemplates": {
         "title": "운용 템플릿 사용",
@@ -764,8 +764,8 @@
       "adifComments": "ADIF QSO 코멘트",
       "adifQslMessage": "ADIF QSL 메시지",
       "templateHelpTitle": "템플릿 도움말",
-      "includePrivateDataDescription": "이름, 노트, 주소 등을 포함합니다.",
-      "excludePrivateDataDescription": "이름, 노트, 주소 등을 제외합니다.",
+      "includePrivateDataDescription": "이름, 노트, 주소 등을 포함",
+      "excludePrivateDataDescription": "이름, 노트, 주소 등을 포함하지 않음",
       "ignoreLookupDataDescription": "QRZ.com 같은 조회 서비스의 데이터 무시",
       "useLookupDataDescription": "QRZ.com 같은 조회 서비스의 데이터 포함",
       "templateHelp-md": "예제 템플릿 요소...\n\n### 로그 내보내기\n내보내려는 로그에 대한 속성\n`{{log.station}}` → `{{call}}` 내보내기에 사용되는 무선국\n`{{log.ref}}` → `XX-1234` 내보내기에 사용되는 레퍼런스\n`{{log.refName}}` → `국립공원 예시` 레퍼런스 이름\n`{{log.refShortName}}` → `NP 예시` 짧은 레퍼런스 이름\n`{{log.handlerType}}` → `pota` 내보내기에 사용되는 핸들러 유형\n`{{log.handlerName}}` → `Parks On The Air` 내보내기에 사용되는 핸들러 이름\n`{{log.handlerShortName}}` → `POTA` 짧은 핸들러 이름\n\n### 작업 호출코드\n`{{op.station}}` → `{{call}}` 첫 운용 무선국\n`{{op.operator}}` → `{{call}}` 오퍼레이터\n`{{op.allStations}}` → `{{call}}, {{otherCalls}}` 모든 운용 무선국\n`{{op.otherStations}}` → `{{otherCalls}}` 기타 운용 무선국\n\n### 작업 날짜\n`{{op.date}}` → `{{date}}`\n`{{compact op.date}}` → `{{compactDate}}`\n\n### 기타 작업 세부사항\n`{{op.title}}` → `XX-1234, XXFF-0001`\n`{{op.userTitle}}` → `X월 특별 운용`\n`{{op.userNotes}}` → `이른 아침에 도착했는데…`\n`{{op.uuid}}` → `123e4567-e89b-12d3-a456-426614174000`\n`{{first8 op.uuid}}` → `123e4567`\n`{{op.grid}}` → `AA00` 운용에 해당하는 그리드\n\n### QSO 정보\n`{{qso.notes}}` → `보이스가 뭉개져서 안 들렸다`\n`{{qso.uuid}}` → `123e4567-e89b-12d3-a456-426614174000`\n`{{qso.their.sent}}` → `59` 상대가 보낸 시그널 리포트\n`{{qso.our.sent}}` → `55` 우리가 보낸 시그널 리포트\n`{{qso.their.grid}}` → `FF99` 상대의 그리드\n`{{qso.refs}}` → 해당 QSO에 대한 모든 레퍼런스 목록(운용 레퍼런스 및 QSO 전용 레퍼런스 포함)\n`{{first8 qso.uuid}}` → `123e4567`\n",
@@ -868,7 +868,7 @@
       "frequencyLabel": "주파수",
       "bandMissing": "밴드???",
       "modeMissing": "모드???",
-      "modeOutOfBand": "대역 외",
+      "modeOutOfBand": "대역 벗어남",
       "radioControls-a11y": "무전기 제어 {{parts}}",
       "notesLabel": "메모",
       "notesLabel-a11y": "메모",
@@ -889,12 +889,12 @@
         "setFrequencyFirst": "스팟하려면 먼저 주파수를 지정하세요.",
         "reSpotEvery": "{{minutes}}분마다 재스팟",
         "reSpotAt": "{{freq}}에서 재스팟",
-        "selfSpottedAt": "{{time}}에 자체 스팟",
+        "selfSpottedAt": "{{time}}에 셀프 스팟",
         "spotAt": "{{call}}를 {{freq}}에서 스팟",
         "tooLateToSpot": "{{call}}를 스팟하기에 너무 늦었습니다",
         "nothingToSpot": "스팟할 내용 없음",
-        "selfSpottingLabel": "자체 스팟",
-        "selfSpottingControls-a11y": "자체 스팟 설정",
+        "selfSpottingLabel": "셀프 스팟",
+        "selfSpottingControls-a11y": "셀프 스팟 설정",
         "spottingLabel": "스팟",
         "spottingControls-a11y": "스팟 설정",
         "autoRespottingLabel": "자동 재스팟",
