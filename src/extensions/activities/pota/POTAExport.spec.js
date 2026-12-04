@@ -79,6 +79,19 @@ describe("POTA's one file", () => {
     ])
   })
 
+  it('names the first hunted park that is filled in', async () => {
+    const operation = { stationCall: 'K1OP', startAtMillisMax: START, refs: [park('US-0001')] }
+    const qsos = [qso('W1AW', 1, [{ type: 'pota' }, ...hunted('US-1111')]), qso('W2AW', 2, [{ type: 'pota' }])]
+    const [option] = exportsFor(operation, qsos)
+
+    // A blank hunted park names no park: as the first, it would leave
+    // SIG_INFO empty, and a contact with only a blank one would claim a P2P.
+    expect(records(await generate(operation, qsos, option)).map(r => [r.CALL, r.SIG, r.SIG_INFO, r.POTA_REF])).toEqual([
+      ['W1AW', 'POTA', 'US-1111', 'US-1111'],
+      ['W2AW', undefined, undefined, undefined]
+    ])
+  })
+
   it("names each segment's own parks, and leaves out a segment with none", async () => {
     // A rove: one stop, a second stop, then a stretch logging no park at all.
     const operation = { stationCall: 'K1OP', startAtMillisMax: START, refs: [park('US-0001')] }
@@ -206,6 +219,16 @@ describe("A state-park event's ADIF", () => {
       ['W1AW', GA2, 'US-2222', 'US-2222', 'GASP'],
       ['W2AW', GA2, 'US-3333', 'US-3333', 'GASP']
     ])
+  })
+
+  it('names the hunted park that is filled in, not a blank one before it', async () => {
+    const operation = { stationCall: 'K1OP', startAtMillisMax: START, refs: [gasp, park(GA1)] }
+    const qsos = [qso('W1AW', 1, [{ type: 'pota' }, ...hunted('US-1111')])]
+    const [option] = stateParkFiles(operation, qsos)
+
+    // These sponsors read SIG_INFO: left empty, the park-to-park contact
+    // would not be scored.
+    expect(records(await generate(operation, qsos, option)).map(r => [r.CALL, r.SIG_INFO, r.POTA_REF])).toEqual([['W1AW', 'US-1111', 'US-1111']])
   })
 
   it("is offered only for the event's own parks", () => {

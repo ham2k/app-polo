@@ -319,7 +319,9 @@ const ReferenceHandler = {
   },
 
   adifFieldsForOneQSO: ({ qso, operation }) => {
-    const huntingRefs = filterRefs(qso, Info.huntingType)
+    // A blank hunted park, one not filled in yet, names no park: as the first,
+    // it would leave SIG_INFO empty, and a reader of SIG_INFO miss the contact.
+    const huntingRefs = filterRefs(qso, Info.huntingType).filter(ref => ref?.ref)
     const activationRefs = filterRefs(operation, Info.activationType).filter(ref => ref?.ref)
 
     const fields = []
