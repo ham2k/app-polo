@@ -520,6 +520,11 @@
       "name": "POTA: PARKS ON THE AIR",
       "shortName": "POTA",
       "exportName": "POTA ACTIVATION",
+      "exportSettings": {
+        "oldStyleRefs": "OLD-STYLE ADIF REFERENCES",
+        "oldStyleRefsOn": "A FILE FOR EACH PARK, AND A RECORD FOR EACH PARK IN A PARK-TO-PARK CONTACT",
+        "oldStyleRefsOff": "ONE FILE FOR EVERY PARK, AND ONE RECORD FOR EACH CONTACT"
+      },
       "activityOptions": {
         "title_zero": "NO PARKS SELECTED FOR ACTIVATION",
         "title_one": "ACTIVATING 1 PARK",

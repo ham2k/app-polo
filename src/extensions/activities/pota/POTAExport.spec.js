@@ -116,6 +116,63 @@ describe("POTA's one file", () => {
   })
 })
 
+describe("POTA's old-style references", () => {
+  beforeEach(() => { settings.exports = { 'pota-adif-pota-activator': { oldStyleRefs: true } } })
+  afterEach(() => { settings.exports = {} })
+
+  it('is a file per park of an n-fer', () => {
+    const operation = { stationCall: 'K1OP', startAtMillisMax: START, refs: [park('US-0001'), park('US-0002')] }
+
+    // For logging software, and uploads, that take one park per file.
+    expect(exportsFor(operation, [qso('W1AW', 1)]).map(option => option.fileName)).toEqual([
+      'K1OP@US-0001-20260418.adi', 'K1OP@US-0002-20260418.adi'
+    ])
+  })
+
+  it('names its own park alone, with a record per hunted park', async () => {
+    const operation = { stationCall: 'K1OP', startAtMillisMax: START, refs: [park('US-0001'), park('US-0002')] }
+    const qsos = [qso('W1AW', 1, hunted('US-1111', 'US-2222')), qso('W2AW', 2)]
+    const options = exportsFor(operation, qsos)
+
+    // A record listing two parks would be read as a contact with the first alone.
+    expect(records(await generate(operation, qsos, options[1])).map(r => [r.CALL, r.MY_SIG_INFO, r.MY_POTA_REF, r.SIG_INFO, r.POTA_REF])).toEqual([
+      ['W1AW', 'US-0002', 'US-0002', 'US-1111', 'US-1111'],
+      ['W1AW', 'US-0002', 'US-0002', 'US-2222', 'US-2222'],
+      ['W2AW', 'US-0002', 'US-0002', undefined, undefined]
+    ])
+  })
+
+  it("holds only the contacts of each park's own segments", async () => {
+    const operation = { stationCall: 'K1OP', startAtMillisMax: START, refs: [park('US-0002')] }
+    const qsos = [
+      segment(0, [park('US-0001')]),
+      qso('W1AW', 1),
+      segment(30, [park('US-0002')]),
+      qso('W2AW', 31)
+    ]
+    const options = exportsFor(operation, qsos)
+    expect(options.map(option => option.fileName)).toEqual(['K1OP@US-0001-20260418.adi', 'K1OP@US-0002-20260418.adi'])
+
+    // A contact in another park's file would be uploaded as made from this one.
+    expect(records(await generate(operation, qsos, options[0])).map(r => [r.CALL, r.MY_POTA_REF])).toEqual([['W1AW', 'US-0001']])
+    expect(records(await generate(operation, qsos, options[1])).map(r => [r.CALL, r.MY_POTA_REF])).toEqual([['W2AW', 'US-0002']])
+  })
+
+  it('is no file for a park with no contacts', () => {
+    const operation = { stationCall: 'K1OP', startAtMillisMax: START, refs: [park('US-0003')] }
+    const qsos = [
+      segment(0, [park('US-0001')]),
+      qso('W1AW', 1),
+      segment(30, [park('US-0002')]),
+      segment(40, [park('US-0003')]),
+      qso('W2AW', 41)
+    ]
+
+    // An empty log would be uploaded for a park that was never activated.
+    expect(exportsFor(operation, qsos).map(option => option.fileName)).toEqual(['K1OP@US-0001-20260418.adi', 'K1OP@US-0003-20260418.adi'])
+  })
+})
+
 describe("A state-park event's ADIF", () => {
   const gasp = { type: 'stateparks', ref: 'GASP' }
   // Georgia state parks; US-0001 is not one.

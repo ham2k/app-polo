@@ -277,13 +277,29 @@ const ReferenceHandler = {
     }
   },
 
-  // Every park the operation activates shares one option, and so one file.
+  // Every park the operation activates shares one option, and so one file,
+  // unless the export uses old-style references (`refKey` below).
   keyForRef: () => Info.key,
 
   // POTA's uploader reads MY_POTA_REF and POTA_REF as comma-separated lists, so
-  // one file covers every park of an n-fer, and every segment of a rove.
+  // one file covers every park of an n-fer, and every segment of a rove. With
+  // old-style references, each park has a file of its own instead.
   suggestExportOptions: ({ operation, qsos, ref, settings }) => {
-    if (ref?.type === Info.activationType && ref?.ref) {
+    if (ref?.type === Info.activationType && ref?.ref && settings?.exports?.[EXPORT_SETTINGS_KEY]?.oldStyleRefs) {
+      // A file per park, holding the contacts of the segments at that park;
+      // none for a park with no contacts.
+      if (!activatedParks({ operation, qsos }).some(park => park.ref === ref.ref)) return []
+      return [{
+        format: 'adif',
+        exportType: `${Info.key}-activator`,
+        exportName: 'POTA Activation',
+        refKey: `${Info.activationType}-${ref.ref}`,
+        // The file claims this park alone, in every segment.
+        exportData: { refs: [ref] },
+        nameTemplate: '{{>RefActivityName}}',
+        titleTemplate: '{{>RefActivityTitle}}'
+      }]
+    } else if (ref?.type === Info.activationType && ref?.ref) {
       const parks = activatedParks({ operation, qsos })
       const names = parks.map(park => park.name).filter(x => x).join(', ')
       return [{
@@ -316,7 +332,14 @@ const ReferenceHandler = {
     return fields
   },
 
-  adifFieldCombinationsForOneQSO: (params) => potaADIFFieldCombinations(params),
+  adifFieldCombinationsForOneQSO: (params) => potaADIFFieldCombinations({ ...params, mainHandler: params.mainHandler && !params.templates?.exportSettings?.oldStyleRefs }),
+
+  exportSettingsSwitches: ({ t }) => [{
+    key: 'oldStyleRefs',
+    label: t('extensions.pota.exportSettings.oldStyleRefs', 'Old-style ADIF references'),
+    descriptionOn: t('extensions.pota.exportSettings.oldStyleRefsOn', 'A file for each park, and a record for each park in a park-to-park contact'),
+    descriptionOff: t('extensions.pota.exportSettings.oldStyleRefsOff', 'One file for every park, and one record for each contact')
+  }],
 
   scoringForQSO: generateActivityScorer({ info: Info }),
   accumulateScoreForDay: generateActivityDailyAccumulator({ info: Info }),
@@ -427,11 +450,16 @@ const ReferenceHandler = {
   }
 }
 
+// The export settings of POTA's own file. Their `oldStyleRefs` names one park
+// per record, the way POTA's uploader read files before it took lists of parks:
+// a file per park, and a record per hunted park.
+const EXPORT_SETTINGS_KEY = `${Info.key}-adif-${Info.key}-activator`
+
 // POTA's own file (`mainHandler`) is one record per contact, listing every
-// park. A file that builds its records from POTA's — the state-park events' —
-// has one record per hunted park, each naming its park in SIG_INFO: those
-// sponsors read SIG_INFO, and count a record per park. A contact from a segment
-// that activated no park is in neither.
+// park. A file that builds its records from POTA's — the state-park events',
+// or POTA's own with old-style references — has one record per hunted park,
+// each naming its park in SIG_INFO: those sponsors read SIG_INFO, and count a
+// record per park. A contact from a segment that activated no park is in neither.
 export function potaADIFFieldCombinations ({ qso, operation, mainHandler }) {
   if (!filterRefs(operation, Info.activationType).some(ref => ref?.ref)) return false
 

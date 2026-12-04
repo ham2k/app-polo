@@ -520,6 +520,11 @@
       "name": "POTA: Parks on the Air",
       "shortName": "POTA",
       "exportName": "POTA Activation",
+      "exportSettings": {
+        "oldStyleRefs": "Old-style ADIF references",
+        "oldStyleRefsOn": "A file for each park, and a record for each park in a park-to-park contact",
+        "oldStyleRefsOff": "One file for every park, and one record for each contact"
+      },
       "activityOptions": {
         "title_zero": "No parks selected for activation",
         "title_one": "Activating 1 park",

@@ -148,7 +148,8 @@ export default function ExportSettingsScreen({ navigation, splitView }) {
               const description = [
                 exportSettings.customTemplates ? t('screens.exportSettings.customTemplates', 'Custom templates') : t('screens.exportSettings.defaultTemplates', 'Default templates'),
                 exportSettings.ignoreLookupData ?? refHook?.ignoreLookupDataDefault ? t('screens.exportSettings.ignoreLookupData', 'Ignore Lookup data') : '',
-                exportSettings.privateData ?? refHook?.privateDataDefault ? t('screens.exportSettings.includePrivateData', 'Include Private data') : ''
+                exportSettings.privateData ?? refHook?.privateDataDefault ? t('screens.exportSettings.includePrivateData', 'Include Private data') : '',
+                ...(refHook?.exportSettingsSwitches?.({ t, option }) ?? []).filter(setting => exportSettings[setting.key]).map(setting => setting.label)
               ].filter(x => x).join(' • ')
 
               const formatDescription = t(`general.dataFormats.descriptions.${option.format}`, DATA_FORMAT_DESCRIPTIONS[option.format] || option.format)
@@ -353,6 +354,16 @@ Attributes for the log being exported
                     />
                   </>
                 )}
+                {(exportType.refHook?.exportSettingsSwitches?.({ t, option: exportType.defaults }) ?? []).map(setting => (
+                  <H2kListItem
+                    key={setting.key}
+                    title={setting.label}
+                    description={exportType.settings?.[setting.key] ? setting.descriptionOn : setting.descriptionOff}
+                    rightSwitchValue={!!exportType.settings?.[setting.key]}
+                    rightSwitchOnValueChange={(value) => dispatch(setExportSettings({ key: exportType.key, [setting.key]: value }))}
+                    onPress={() => dispatch(setExportSettings({ key: exportType.key, [setting.key]: !exportType.settings?.[setting.key] }))}
+                  />
+                ))}
                 {exportType.key !== 'default' && (
                   <H2kListItem
                     title={t('screens.exportSettings.customTemplates', 'Custom templates')}
