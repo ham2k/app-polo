@@ -16,6 +16,7 @@ import { selectOperation, setOperationData, setOperationLocalData } from '../../
 import { batchUpdateQSOs, selectQSOs } from '../../../store/qsos'
 import ScreenContainer from '../../components/ScreenContainer'
 import { joinCalls } from '../../../tools/joinCalls'
+import { stationCallFields } from '../../../tools/stationCallFields'
 import { H2kCallsignInput, H2kListItem, H2kListSection, H2kMarkdown, H2kEnhancedTextInput } from '../../../ui'
 
 export default function OperationStationInfoScreen({ navigation, route }) {
@@ -32,10 +33,8 @@ export default function OperationStationInfoScreen({ navigation, route }) {
   const qsos = useSelector(qsosSelector)
 
   const [values, setValues] = useState({
-    stationCall: operation?.stationCall,
-    allStationCalls: operation?.allStationCalls,
+    ...stationCallFields(operation),
     allOperatorCalls: operation?.allOperatorCalls,
-    stationCallPlusArray: operation?.stationCallPlusArray,
 
     operatorCall: operation?.local?.operatorCall ?? operation?.operatorCall,
     isMultiStation: operation?.local?.isMultiStation,

@@ -9,14 +9,12 @@ import { selectSettings } from '../../settings'
 import { findBestHook } from '../../../extensions/registry'
 import { setOperationData } from './setOperationData'
 import GLOBAL from '../../../GLOBAL'
+import { stationCallFields } from '../../../tools/stationCallFields'
 
 export const getOperationTemplate = ({ operation, settings }) => {
   const template = {
-    stationCall: operation?.stationCall ?? settings.operatorCall,
-    operatorCall: operation?.operatorCall,
-    allStationCalls: operation?.allStationCalls,
-    stationCallPlus: operation?.stationCallPlus,
-    stationCallPlusArray: operation?.stationCallPlusArray
+    ...stationCallFields({ ...operation, stationCall: operation?.stationCall ?? settings.operatorCall }),
+    operatorCall: operation?.operatorCall
   }
 
   if (operation.grid) {
@@ -111,12 +109,14 @@ export const fillOperationFromTemplate = (operation, template) => async (dispatc
   const settings = selectSettings(getState())
   const updates = {}
 
-  updates.stationCall = template.stationCall ?? settings.operatorCall
+  // All four call keys, absent ones included: a key the template leaves out would keep the call this
+  // operation had before, beside the template's.
+  Object.assign(updates, stationCallFields({ ...template, stationCall: template.stationCall ?? settings.operatorCall }))
   updates.operatorCall = template.operatorCall
-  if (template.allStationCalls) updates.allStationCalls = template.allStationCalls
-  if (template.stationCallPlus) updates.stationCallPlus = template.stationCallPlus
-  if (template.stationCallPlusArray) updates.stationCallPlusArray = template.stationCallPlusArray
-  dispatch(setOperationData({ uuid, ...updates }))
+  // Each write awaited: setOperationData stores the whole operation as it read it when dispatched, so
+  // a later write that starts before this one lands would put the old station call back beside the
+  // template's list.
+  await dispatch(setOperationData({ uuid, ...updates }))
   operation = { ...operation, ...updates }
 
   if (template.grid) {
@@ -137,7 +137,7 @@ export const fillOperationFromTemplate = (operation, template) => async (dispatc
         }
       )
     })
-    dispatch(setOperationData({ uuid, grid: operation.grid }))
+    await dispatch(setOperationData({ uuid, grid: operation.grid }))
   }
 
   const includedRefTypes = {}
@@ -171,6 +171,6 @@ export const fillOperationFromTemplate = (operation, template) => async (dispatc
       newRef = { ...ref }
     }
     operation.refs.push(newRef)
-    dispatch(setOperationData({ uuid, refs: operation.refs }))
+    await dispatch(setOperationData({ uuid, refs: operation.refs }))
   }
 }

@@ -9,5 +9,6 @@ export * from './actions/setOperationData'
 export * from './actions/findOrCreateOperation'
 export * from './actions/dataExchangeActions'
 export * from './actions/operationTemplates'
+export * from './actions/repairStationCalls'
 
 export default reducer

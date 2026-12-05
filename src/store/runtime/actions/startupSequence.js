@@ -3,7 +3,7 @@
 
 import { startupStepsForDistribution } from '../../../distro'
 import { loadExtensions, loadEarlyExtensions } from '../../../extensions/loadExtensions'
-import { loadOperations } from '../../operations'
+import { loadOperations, repairOperationStationCalls } from '../../operations'
 import { selectSettings } from '../../settings'
 import { fetchFeatureFlags } from '../../system/fetchFeatureFlags'
 import { addRuntimeMessage, resetRuntimeMessages } from '../runtimeSlice'
@@ -45,7 +45,10 @@ export const startupSequence = (onReady) => (dispatch, getState) => {
       async () => await dispatch(addRuntimeMessage(GLOBAL.t(`screens.start.messages.${message}`, message))),
       async () => await dispatch(fetchFeatureFlags()),
       async () => await dispatch(loadExtensions()),
-      async () => await dispatch(loadOperations()),
+      async () => {
+        await dispatch(loadOperations())
+        await dispatch(repairOperationStationCalls())
+      },
       async () => await minimumTimePromise,
       ...startupStepsForDistribution({ settings, dispatch })
     ]
