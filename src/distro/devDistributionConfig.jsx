@@ -153,3 +153,8 @@ export function ExportComponentsForDistribution ({ operation, exportCompleted, o
     <></>
   )
 }
+
+export function useWrappedSupportForDistribution ({ settings }) {
+  // This distribution takes no contributions, so Wrapped ends without asking for one
+  return undefined
+}

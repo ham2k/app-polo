@@ -19,6 +19,7 @@ import { trackEvent } from '../../distro'
 import { FlashList } from '@shopify/flash-list'
 import { useIsFocused } from '@react-navigation/native'
 import { useSelectorConditionally } from '../components/useConditionally'
+import { useWrappedNotice } from '../WrappedScreen/useWrappedNotice'
 
 export default function HomeScreen ({ navigation }) {
   const { t } = useTranslation()
@@ -30,6 +31,8 @@ export default function HomeScreen ({ navigation }) {
   const isFocused = useIsFocused()
   const operationIds = useSelectorConditionally(isFocused, selectOperationIds)
   const settings = useSelectorConditionally(isFocused, selectSettings)
+
+  useWrappedNotice()
 
   useEffect(() => {
     if (!settings?.operatorCall) {

@@ -43,6 +43,7 @@ import OperationScreen from './screens/OperationScreens/OperationScreen'
 import EditQSOScreen from './screens/OperationScreens/EditQSOScreen'
 import CallInfoScreen from './screens/CallInfoScreen/CallInfoScreen'
 import OperationBadgeScreen from './screens/OperationBadgeScreen/OperationBadgeScreen'
+import WrappedScreen from './screens/WrappedScreen/WrappedScreen'
 import OperationAddActivityScreen from './screens/OperationScreens/OpSettingsTab/OperationAddActivityScreen'
 import OperationActivityOptionsScreen from './screens/OperationScreens/OpSettingsTab/OperationActivityOptionsScreen'
 import OperationStationInfoScreen from './screens/OperationScreens/OpSettingsTab/OperationStationInfoScreen'
@@ -174,6 +175,11 @@ function MainApp({ navigationTheme }) {
               <Stack.Screen name="OperationBadgeScreen"
                 options={{ headerMode: 'none', headerShown: false }}
                 component={OperationBadgeScreen}
+              />
+
+              <Stack.Screen name="Wrapped"
+                options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+                component={WrappedScreen}
               />
 
               <Stack.Screen name="OperationDetails"

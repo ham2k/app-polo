@@ -36,6 +36,7 @@ import WavelogSettingsScreen from './WavelogSettingsScreen'
 import NoticesSettingsScreen from './NoticesSettingsScreen'
 
 import { MainSettingsForDistribution } from '../../../distro'
+import { WrappedSettingsItem } from '../../WrappedScreen/components/WrappedSettingsItem'
 
 const Stack = createNativeStackNavigator()
 
@@ -212,6 +213,8 @@ function MainSettingsOptions ({ settings, styles, navigation, splitView }) {
         )}
 
       </H2kListSection>
+
+      <WrappedSettingsItem navigation={navigation} />
 
       <MainSettingsForDistribution settings={settings} styles={styles} />
 

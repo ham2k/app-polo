@@ -19,6 +19,7 @@ const Extension = {
   onActivation: ({ registerHook }) => {
     registerHook('command', { priority: 100, hook: RTFMCommandHook })
     registerHook('command', { priority: 100, hook: SpotCommandHook })
+    registerHook('command', { priority: 100, hook: WrappedCommandHook })
   }
 }
 
@@ -35,6 +36,23 @@ const RTFMCommandHook = {
   invokeCommand: (match, { t, _handleFieldChange }) => {
     Linking.openURL('https://polo.ham2k.com/docs/')
     return t?.('extensions.commands-misc.rtfmConfirm', 'Opening the fine manual') || 'Opening the fine manual'
+  }
+}
+
+// WRAPPED opens this year's Wrapped; WRAPPED2025 looks back on any other year,
+// and in developer mode WRAPPEDDEMO shows one made of made-up QSOs
+const WrappedCommandHook = {
+  ...Info,
+  extension: Extension,
+  key: 'commands-misc-wrapped',
+  match: /^WRAPPED(\d{4}|DEMO)?$/i,
+  describeCommand: (match, { t }) => {
+    return t?.('extensions.commands-misc.wrapped', 'Open your year on the air?') || 'Open your year on the air?'
+  },
+  invokeCommand: (match, { t, navigation }) => {
+    const demo = match[1]?.toUpperCase() === 'DEMO'
+    navigation?.navigate('Wrapped', demo ? { demo: true } : match[1] ? { year: Number(match[1]) } : undefined)
+    return t?.('extensions.commands-misc.wrappedConfirm', 'Opening your year on the air') || 'Opening your year on the air'
   }
 }
 

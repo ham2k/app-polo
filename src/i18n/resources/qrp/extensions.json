@@ -175,6 +175,8 @@
     "commands-misc": {
       "rtfm": "read the fine manual?",
       "rtfmConfirm": "opening the fine manual",
+      "wrapped": "open your year on the air?",
+      "wrappedConfirm": "opening your year on the air",
       "spot": {
         "cannotSelfSpotWithoutFrequency": "cannot self-spot without frequency",
         "selfSpotWithComments": "self-spot with ‘{{comments}}’?",

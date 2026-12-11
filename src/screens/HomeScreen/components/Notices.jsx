@@ -17,6 +17,7 @@ import KeepAwake from '@sayem314/react-native-keep-awake'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import { H2kButton, H2kDialog, H2kDialogActions, H2kDialogScrollArea, H2kDialogTitle, H2kIcon, H2kIconButton, H2kMarkdown } from '../../../ui'
+import { WrappedNotice } from '../../WrappedScreen/components/WrappedNotice'
 
 export default function Notices ({ paddingForSafeArea = false }) {
   const i18next = useTranslation()
@@ -199,6 +200,10 @@ export function OneNotice ({ notice, style, styles, handleAction, handleDismiss,
     reportError(`Notice button label metrics: labels=[${labels.join('|')}] fontScale=${styles.fontScale} normalFontSize=${styles.normalFontSize} buttonLabelLineHeight=${styles.buttonLabel.lineHeight}`)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasActions, hasReportedButtonMetrics])
+
+  if (notice.style === 'wrapped') {
+    return <WrappedNotice notice={notice} handleAction={handleAction} handleDismiss={handleDismiss} onLayout={onLayout} />
+  }
 
   return (
     <Surface

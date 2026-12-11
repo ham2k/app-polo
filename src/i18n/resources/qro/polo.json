@@ -994,6 +994,197 @@
       "timeSinceLast": "{{time}} SINCE LAST QSO",
       "last10QSOs": "{{rate}} Q/H FOR LAST 10",
       "last100QSOs": "{{rate}} Q/H FOR LAST 100"
+    },
+    "wrapped": {
+      "shareMessage": "MY {{year}} ON THE AIR, WITH HAM2K PORTABLE LOGGER #POLOWRAPPED",
+      "share": "SHARE THIS SLIDE",
+      "people": {
+        "kicker": "YOU WORKED",
+        "stations_one": "DIFFERENT STATION",
+        "stations_other": "DIFFERENT STATIONS",
+        "once": "{{fmtCount}} OF THEM JUST ONCE",
+        "bestie": "YOUR BESTIE ON THE AIR",
+        "together_one": "{{fmtCount}} QSO TOGETHER",
+        "together_other": "{{fmtCount}} QSOS TOGETHER",
+        "regulars": "ALSO ON YOUR SPEED DIAL",
+        "qsos_one": "{{fmtCount}} QSO",
+        "qsos_other": "{{fmtCount}} QSOS"
+      },
+      "totals": {
+        "everyMinutes_one": "{{fmtCount}} MINUTE",
+        "everyMinutes_other": "{{fmtCount}} MINUTES",
+        "everyHours_one": "{{fmtCount}} HOUR",
+        "everyHours_other": "{{fmtCount}} HOURS",
+        "kicker": "THIS YEAR YOU LOGGED",
+        "qsos": "QSOS",
+        "operations_one": "IN {{fmtCount}} OPERATION",
+        "operations_other": "IN {{fmtCount}} OPERATIONS",
+        "days_one": "ON {{fmtCount}} DAY",
+        "days_other": "ON {{fmtCount}} DIFFERENT DAYS",
+        "hours_one": "OVER AN HOUR ON THE AIR",
+        "hours_other": "OVER {{fmtCount}} HOURS ON THE AIR",
+        "minutes_one": "OVER A MINUTE ON THE AIR",
+        "minutes_other": "OVER {{fmtCount}} MINUTES ON THE AIR",
+        "every": "THAT'S ONE QSO EVERY {{every}},",
+        "allYear": "ALL YEAR LONG."
+      },
+      "map": {
+        "kicker": "WHERE YOUR QSOS LANDED",
+        "gridSquares_one": "GRID SQUARE",
+        "gridSquares_other": "GRID SQUARES",
+        "fields_one": "IN {{fmtCount}} MAIDENHEAD FIELD",
+        "fields_other": "IN {{fmtCount}} MAIDENHEAD FIELDS",
+        "ours_one": "AND YOU OPERATED FROM {{fmtCount}} GRID SQUARE",
+        "ours_other": "AND YOU OPERATED FROM {{fmtCount}} GRID SQUARES"
+      },
+      "hunting": {
+        "kicker": "FROM THE OTHER END, YOU HUNTED",
+        "countLine_one": "IN {{fmtCount}} {{program}} QSO",
+        "countLine_other": "IN {{fmtCount}} {{program}} QSOS",
+        "favorite": "THE ONE YOU KEPT COMING BACK TO",
+        "favoriteCount_one": "{{fmtCount}} QSO",
+        "favoriteCount_other": "{{fmtCount}} QSOS"
+      },
+      "intro": {
+        "counting": "TUNING IN… {{percent}}%",
+        "error": "YOUR LOG COULDN'T BE READ",
+        "notEnough": "WRAPPED NEEDS {{fmtCount}} QSOS IN {{year}}",
+        "swipe": "SWIPE UP TO UNWRAP YOUR YEAR!",
+        "kicker": "YOUR",
+        "onTheAir": "ON THE AIR"
+      },
+      "support": {
+        "isSupporter": "AND THANK YOU FOR BEING A {{year}} SUPPORTER!",
+        "moreHelp": "BUT WE CAN ALWAYS USE MORE HELP TO KEEP THIS PROJECT GOING.",
+        "isSubscriber": "AND THANK YOU FOR BEING A SUBSCRIBER!",
+        "badgeToo": "WANT THE {{year}} BADGE TOO?",
+        "lastChance": "THIS IS YOUR LAST CHANCE TO GET THE {{year}} BADGE",
+        "openSource": "POLO IS FREE AND OPEN SOURCE.",
+        "relyOnYou": "WE RELY ON THE SUPPORT OF USERS LIKE YOU TO KEEP THIS PROJECT GOING!",
+        "trusting": "FOR TRUSTING HAM2K WITH ALL THOSE QSOS!",
+        "weWantTo": "WE WANT TO",
+        "thankYou": "THANK YOU",
+        "sharingHelps": "NOT TODAY? SHARING YOUR WRAPPED HELPS TOO.",
+        "contributeMore": "CONTRIBUTE MORE",
+        "become": "BECOME A {{year}} SUPPORTER"
+      },
+      "notice": {
+        "reflect": "IT'S TIME TO REFLECT",
+        "onYourYear": "ON YOUR {{year}}",
+        "go": "LET'S GO!"
+      },
+      "settings": {
+        "title": "{{year}} WRAPPED",
+        "description": "YOUR YEAR IN HAM RADIO!"
+      },
+      "dxcc": {
+        "kicker": "YOUR SIGNALS REACHED",
+        "entities_one": "DXCC ENTITY",
+        "entities_other": "DXCC ENTITIES",
+        "continents_one": "ON {{fmtCount}} CONTINENT",
+        "continents_other": "ON {{fmtCount}} CONTINENTS",
+        "new": "{{fmtCount}} NEW TO YOUR LOG",
+        "andMore": "AND {{fmtCount}} MORE",
+        "mostWorked": "MOST WORKED"
+      },
+      "time": {
+        "nightOwl": "NIGHT OWL",
+        "nightOwlLine": "THE BANDS ARE BETTER AFTER DARK",
+        "earlyBird": "DAWN PATROL",
+        "earlyBirdLine": "ON THE AIR BEFORE BREAKFAST",
+        "lunchBreak": "LUNCH-BREAK OPERATOR",
+        "lunchBreakLine": "SANDWICH IN ONE HAND, MIC IN THE OTHER",
+        "weekendWarrior": "WEEKEND WARRIOR",
+        "weekendWarriorLine": "SATURDAYS AND SUNDAYS BELONG TO RADIO",
+        "anytime": "ANYTIME OPERATOR",
+        "anytimeLine": "ANY HOUR IS A GOOD HOUR FOR RADIO",
+        "kicker": "YOUR OPERATING HOURS SAY",
+        "bestHour_one": "BEST HOUR: {{fmtCount}} QSO, {{date}} AT {{time}}",
+        "bestHour_other": "BEST HOUR: {{fmtCount}} QSOS, {{date}} AT {{time}}",
+        "busiestDay_one": "BUSIEST DAY: {{date}}, {{fmtCount}} QSO",
+        "busiestDay_other": "BUSIEST DAY: {{date}}, {{fmtCount}} QSOS"
+      },
+      "distance": {
+        "moon": "THAT'S {{fmtCount}} TRIPS TO THE MOON",
+        "laps": "THAT'S {{fmtCount}} LAPS AROUND THE EARTH",
+        "partLap": "THAT'S {{percent}}% OF THE WAY AROUND THE EARTH",
+        "kicker": "YOUR SIGNALS TRAVELED",
+        "miles": "MILES",
+        "km": "KILOMETERS",
+        "longest": "YOUR LONGEST QSO REACHED"
+      },
+      "endings": {
+        "kickerAll": "CALLS ENDING IN EVERY LETTER,",
+        "kicker": "YOU WORKED CALLS ENDING IN",
+        "aToZ": "A TO Z",
+        "ofLetters": "OF {{total}} LETTERS",
+        "all": "EVERY SINGLE ONE.",
+        "missing": "STILL MISSING: {{letters}}",
+        "missingCount": "{{fmtCount}} LETTERS STILL TO FIND",
+        "nextYear": "SOMETHING TO CHASE NEXT YEAR"
+      },
+      "activations": {
+        "kicker": "YOU WENT OUT AND ACTIVATED",
+        "countLine_one": "IN {{fmtCount}} COMPLETE {{program}} ACTIVATION",
+        "countLine_other": "IN {{fmtCount}} COMPLETE {{program}} ACTIVATIONS",
+        "favorite": "YOUR FAVORITE SPOT",
+        "favoriteCount_one": "{{fmtCount}} ACTIVATION",
+        "favoriteCount_other": "{{fmtCount}} ACTIVATIONS"
+      },
+      "bandsModes": {
+        "cwLine_one": "{{fmtCount}} CW QSO MAKES YOU",
+        "cwLine_other": "{{fmtCount}} CW QSOS MAKE YOU",
+        "persona": {
+          "CW": "A CW CONNOISSEUR",
+          "voice": "A VOICE OF THE AIRWAVES",
+          "digital": "A DIGITAL WHISPERER"
+        },
+        "phoneLine_one": "{{fmtCount}} PHONE QSO MAKES YOU",
+        "phoneLine_other": "{{fmtCount}} PHONE QSOS MAKE YOU",
+        "dataLine_one": "{{fmtCount}} DIGITAL QSO MAKES YOU",
+        "dataLine_other": "{{fmtCount}} DIGITAL QSOS MAKE YOU",
+        "busiest_one": "{{freq}} · {{fmtCount}} QSO",
+        "busiest_other": "{{freq}} · {{fmtCount}} QSOS",
+        "kicker": "YOUR HOME ON THE DIAL WAS"
+      },
+      "programRefs": "{{program}} {{unit}}",
+      "footer": {
+        "whose": "{{call}}'S"
+      },
+      "programs": {
+        "pota_one": "PARK",
+        "pota_other": "PARKS",
+        "sota_one": "SUMMIT",
+        "sota_other": "SUMMITS",
+        "wwff_one": "NATURE PRESERVE",
+        "wwff_other": "NATURE PRESERVES",
+        "gma_one": "SUMMIT",
+        "gma_other": "SUMMITS",
+        "wwbota_one": "BUNKER",
+        "wwbota_other": "BUNKERS",
+        "blha_one": "LIGHTHOUSE",
+        "blha_other": "LIGHTHOUSES",
+        "ela_one": "LIGHTHOUSE",
+        "ela_other": "LIGHTHOUSES",
+        "bca_one": "CASTLE",
+        "bca_other": "CASTLES",
+        "eca_one": "CASTLE",
+        "eca_other": "CASTLES",
+        "wca_one": "CASTLE",
+        "wca_other": "CASTLES",
+        "llota_one": "LAKE",
+        "llota_other": "LAKES",
+        "siota_one": "SILO",
+        "siota_other": "SILOS",
+        "tota_one": "TOWER",
+        "tota_other": "TOWERS",
+        "mota_one": "MILL",
+        "mota_other": "MILLS",
+        "zlota_one": "PLACE",
+        "zlota_other": "PLACES",
+        "pga_one": "GMINA",
+        "pga_other": "GMINAS"
+      }
     }
   },
   "other": {

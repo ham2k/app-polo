@@ -59,6 +59,13 @@
  *
  * # Link a Client
  *   `com.ham2k:///link_client?id=1234&token=ABC...`
+ *
+ * # Open Wrapped, the look back on a year of operating:
+ *
+ *   `com.ham2k:///wrapped?year=2026`
+ *
+ *   - `year`: The UTC year to look back on (optional; defaults to the year
+ *      ending in December and January).
  */
 
 import { useCallback, useEffect, useRef } from 'react'
@@ -145,6 +152,11 @@ export function DeepLinks ({ navigationRef }) {
 
       _onceNavigationIsReady(navigationRef, async () => {
         navigationRef.current.navigate('Settings', { screen: 'SyncSettings', params: { linkClientId: id, linkToken: token } })
+      })
+    } else if (path === '/wrapped') {
+      const { year, demo } = params
+      _onceNavigationIsReady(navigationRef, async () => {
+        navigationRef.current.navigate('Wrapped', { year: Number(year) || undefined, demo: !!demo })
       })
     }
   }, [dispatch, navigationRef])
