@@ -170,13 +170,15 @@ export default function WrappedScreen ({ navigation, route }) {
           </View>
         ))}
       </PagerView>
-      <View style={{ position: 'absolute', top: safeArea.top, left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <View style={{ position: 'absolute', top: safeArea.top, left: 0 }}>
         <IconButton icon="close" iconColor="#FFFFFF" onPress={() => navigation.goBack()} accessibilityLabel={t('general.buttons.close', 'Close')} />
-        {/* An ask isn't something to share; a supporter's thank-you is */}
-        {stats?.eligible && !(slides[page]?.key === 'support' && support?.status !== 'supporter') && (
-          <IconButton icon="share-variant" iconColor="#FFFFFF" onPress={handleShare} accessibilityLabel={t('screens.wrapped.share', 'Share this slide')} />
-        )}
       </View>
+      {/* An ask isn't something to share; a supporter's thank-you is */}
+      {stats?.eligible && !(slides[page]?.key === 'support' && support?.status !== 'supporter') && (
+        <View style={{ position: 'absolute', bottom: safeArea.bottom, right: 0 }}>
+          <IconButton icon="share-variant" iconColor="#FFFFFF" onPress={handleShare} accessibilityLabel={t('screens.wrapped.share', 'Share this slide')} />
+        </View>
+      )}
     </View>
   )
 }
