@@ -145,11 +145,16 @@ export default function WrappedScreen ({ navigation, route }) {
   return (
     <View style={{ flex: 1, backgroundColor: '#0B0B2B' }}>
       <SystemBars style="light" />
+      {/* On iOS the pager rebuilds itself when its page count changes and can stop reporting
+          pages, leaving every slide after the first unstarted. So it's made anew once the full
+          deck is known, on the slide showing, and also follows its scrolling, settled on a page. */}
       <PagerView
+        key={slides.length}
         style={{ flex: 1 }}
         orientation="vertical"
-        initialPage={0}
+        initialPage={Math.min(page, slides.length - 1)}
         onPageSelected={(event) => setPage(event.nativeEvent.position)}
+        onPageScroll={(event) => { if (event.nativeEvent.offset === 0) setPage(event.nativeEvent.position) }}
       >
         {slides.map((slide, i) => (
           <View key={slide.key} style={{ flex: 1 }}>
