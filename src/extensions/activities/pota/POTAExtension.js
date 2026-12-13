@@ -82,20 +82,27 @@ const SpotsHook = {
       spots = apiResults.data || []
     }
     return spots.filter(spot => !spot.comments?.match(/QRT/i)).map(spot => {
+      // An n-fer's other parks come in `otherReferences`, a comma-separated string, all in the
+      // spot's `locationDesc`. One spot carries every park, so a hunter who picks it logs them all.
+      // A malformed entry is skipped, not trusted: one throw here empties the whole spot list.
+      const listed = Array.isArray(spot.otherReferences) ? spot.otherReferences : typeof spot.otherReferences === 'string' ? spot.otherReferences.split(',') : []
+      const others = listed.filter(r => typeof r === 'string').map(r => r.trim()).filter(r => r)
+      const references = [...new Set([spot.reference, ...others])]
       const qso = {
         their: { call: spot.activator },
         freq: spot.frequency,
         band: spot.frequency ? bandForFrequency(spot.frequency) : spot.band,
         mode: spot.mode,
-        refs: [{
-          ref: spot.reference,
-          type: Info.huntingType
-        }],
+        refs: references.map(ref => ({
+          ref,
+          type: Info.huntingType,
+          ...(spot.locationDesc ? { location: spot.locationDesc } : {})
+        })),
         spot: {
           timeInMillis: Date.parse(spot.spotTime + 'Z'),
           source: Info.key,
           icon: Info.icon,
-          label: `${spot.reference}: ${[_simplifyPOTAStates(spot.locationDesc), spot.name].filter(x => x).join(' • ')}`,
+          label: `${references.join(' ')}: ${[_simplifyPOTAStates(spot.locationDesc), spot.name].filter(x => x).join(' • ')}`,
           sourceInfo: {
             source: spot.source,
             id: spot.spotId,
