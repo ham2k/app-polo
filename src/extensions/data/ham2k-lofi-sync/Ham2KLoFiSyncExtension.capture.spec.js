@@ -8,7 +8,7 @@
 // ~100ms, which sent the investigation looking for a server problem that wasn't there.
 
 jest.mock('react-native-config', () => ({ HAM2K_BACKUP_TOKEN: 'backup-token' }))
-jest.mock('@sentry/react-native', () => ({ captureMessage: () => {} }))
+jest.mock('@sentry/react-native', () => ({ captureMessage: () => {} }), { virtual: true })
 jest.mock('../../../store/settings', () => ({ selectSettings: () => ({}) }))
 jest.mock('../../../store/local', () => ({ selectLocalExtensionData: () => ({}), setLocalExtensionData: () => ({}) }))
 jest.mock('../../../distro', () => ({ syncMetaForDistribution: () => ({}) }))

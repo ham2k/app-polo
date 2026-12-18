@@ -8,7 +8,7 @@
 // expired code sends another every ten minutes.
 
 jest.mock('react-native-config', () => ({}))
-jest.mock('@sentry/react-native', () => ({ captureMessage: () => {} }))
+jest.mock('@sentry/react-native', () => ({ captureMessage: () => {} }), { virtual: true })
 jest.mock('../../../store/settings', () => ({ selectSettings: () => ({}) }))
 jest.mock('../../../store/local', () => ({ selectLocalExtensionData: () => ({}), setLocalExtensionData: () => ({}) }))
 jest.mock('../../../distro', () => ({ syncMetaForDistribution: () => ({}) }))

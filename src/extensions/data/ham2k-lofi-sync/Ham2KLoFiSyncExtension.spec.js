@@ -4,7 +4,7 @@
 // Stub the module's heavier dependencies so this spec exercises only the decisions
 // about when a failed sync is worth handing to the backup service.
 jest.mock('react-native-config', () => ({}))
-jest.mock('@sentry/react-native', () => ({ captureMessage: () => {} }))
+jest.mock('@sentry/react-native', () => ({ captureMessage: () => {} }), { virtual: true })
 jest.mock('../../../store/settings', () => ({ selectSettings: () => ({}) }))
 jest.mock('../../../store/local', () => ({ selectLocalExtensionData: () => ({}), setLocalExtensionData: () => ({}) }))
 jest.mock('../../../distro', () => ({ syncMetaForDistribution: () => ({}) }))
