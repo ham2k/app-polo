@@ -202,7 +202,7 @@ export function OneNotice ({ notice, style, styles, handleAction, handleDismiss,
   }, [hasActions, hasReportedButtonMetrics])
 
   if (notice.style === 'wrapped') {
-    return <WrappedNotice notice={notice} handleAction={handleAction} handleDismiss={handleDismiss} onLayout={onLayout} />
+    return <WrappedNotice notice={notice} handleAction={handleAction} handleDismiss={handleDismiss} onLayout={onLayout} maxHeight={styles.root.maxHeight} />
   }
 
   return (

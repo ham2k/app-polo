@@ -18,14 +18,15 @@ const HEIGHT = SLIDE_WIDTH / 2
 const NOTICE_WAVES = WAVES.map((wave, i) => ({ ...wave, y: 300 + i * 26, amplitude: wave.amplitude * 0.38 }))
 
 // The home screen's notice that Wrapped is ready, dressed like Wrapped's first slide
-export function WrappedNotice ({ notice, handleAction, handleDismiss, onLayout }) {
+export function WrappedNotice ({ notice, handleAction, handleDismiss, onLayout, maxHeight }) {
   const { t } = useTranslation()
   // The waves only drift while the home screen shows, not under Wrapped or anything else
   const isFocused = useIsFocused()
   // A size of its own: the notice space takes its size from the notice, so one that only
-  // keeps a proportion would come out with none. As wide as notices get, 85% of the screen.
+  // keeps a proportion would come out with none. As wide as notices get, 85% of the screen,
+  // but no taller than the notice space allows, or wide screens would crop off the buttons.
   const window = useWindowDimensions()
-  const width = Math.round(window.width * 0.85)
+  const width = Math.round(Math.min(window.width * 0.85, maxHeight ? maxHeight * 2 : Infinity))
 
   return (
     <View
