@@ -3,13 +3,12 @@
 
 import Config from 'react-native-config'
 import { Platform } from 'react-native'
-import * as Sentry from '@sentry/react-native'
 
 import { selectSettings } from '../../../store/settings'
 import { selectLocalExtensionData, setLocalExtensionData } from '../../../store/local'
 import GLOBAL from '../../../GLOBAL'
 import { fetchWithTimeout } from '../../../tools/fetchWithTimeout'
-import { syncMetaForDistribution } from '../../../distro'
+import { reportError, syncMetaForDistribution } from '../../../distro'
 
 import packageJson from '../../../../package.json'
 
@@ -280,7 +279,7 @@ async function _captureToBackupService ({ params, failure }) {
     if (DEBUG) console.log('-- backup service capture failed', e)
     // LoFi *and* the backup service are both unreachable -- worth knowing about,
     // since the local device is now the only copy of this data.
-    Sentry.captureMessage('LoFi backup service capture failed', 'warning')
+    reportError('LoFi backup service capture failed')
   }
 }
 

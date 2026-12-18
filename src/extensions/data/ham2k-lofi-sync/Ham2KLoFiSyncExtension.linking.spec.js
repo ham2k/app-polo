@@ -8,10 +8,9 @@
 // expired code sends another every ten minutes.
 
 jest.mock('react-native-config', () => ({}))
-jest.mock('@sentry/react-native', () => ({ captureMessage: () => {} }), { virtual: true })
 jest.mock('../../../store/settings', () => ({ selectSettings: () => ({}) }))
 jest.mock('../../../store/local', () => ({ selectLocalExtensionData: () => ({}), setLocalExtensionData: () => ({}) }))
-jest.mock('../../../distro', () => ({ syncMetaForDistribution: () => ({}) }))
+jest.mock('../../../distro', () => ({ reportError: () => {}, syncMetaForDistribution: () => ({}) }))
 
 // The app defines GLOBAL in its entry point; a spec has to stand it up itself.
 global.GLOBAL = global
