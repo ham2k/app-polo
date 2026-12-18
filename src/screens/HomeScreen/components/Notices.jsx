@@ -138,6 +138,8 @@ export function NoticeList ({ notices, style }) {
   const styles = useThemedStyles(prepareStyles)
 
   const [dialog, setDialog] = useState()
+  // How wide the list is, for a notice that sizes itself: in a split view it is narrower than the window
+  const [listWidth, setListWidth] = useState()
 
   const shownNoticeKeys = useRef(new Set())
   useEffect(() => {
@@ -163,12 +165,13 @@ export function NoticeList ({ notices, style }) {
   return (
     <>
       {notices.map(notice => (
-        <View key={notice.key} style={{ marginVertical: styles.oneSpace, marginHorizontal: styles.oneSpace * 2 }}>
+        <View key={notice.key} style={{ marginVertical: styles.oneSpace, marginHorizontal: styles.oneSpace * 2 }} onLayout={(event) => setListWidth(event.nativeEvent.layout.width)}>
           <OneNotice
             notice={notice}
             styles={styles}
             handleAction={handleAction}
             handleDismiss={false}
+            maxWidth={listWidth}
           />
         </View>
       ))}
@@ -180,7 +183,7 @@ export function NoticeList ({ notices, style }) {
   )
 }
 
-export function OneNotice ({ notice, style, styles, handleAction, handleDismiss, onLayout }) {
+export function OneNotice ({ notice, style, styles, handleAction, handleDismiss, onLayout, maxWidth }) {
   const { t } = useTranslation()
   const dispatch = useDispatch()
 
@@ -202,7 +205,7 @@ export function OneNotice ({ notice, style, styles, handleAction, handleDismiss,
   }, [hasActions, hasReportedButtonMetrics])
 
   if (notice.style === 'wrapped') {
-    return <WrappedNotice notice={notice} handleAction={handleAction} handleDismiss={handleDismiss} onLayout={onLayout} maxHeight={styles.root.maxHeight} />
+    return <WrappedNotice notice={notice} handleAction={handleAction} handleDismiss={handleDismiss} onLayout={onLayout} maxHeight={styles.root.maxHeight} maxWidth={maxWidth} />
   }
 
   return (

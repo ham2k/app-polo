@@ -34,6 +34,20 @@ describe('stationCallFields', () => {
     expect(stationCallFields({ stationCall: 'k8ers', allStationCalls: 'K8ERS' }).stationCallPlus).toEqual('k8ers')
   })
 
+  it('reads the other calls from the array when no list was typed, rather than dropping them', () => {
+    // Operations from before allStationCalls, or from another app, keep their other calls only here.
+    // Read as one-call, the start-up repair would delete W8BKS and sync the loss to every device.
+    const fields = stationCallFields({ stationCall: 'K8ERS', stationCallPlusArray: ['W8BKS'] })
+    expect(fields).toMatchObject({ stationCall: 'K8ERS', stationCallPlus: 'K8ERS+1', stationCallPlusArray: ['W8BKS'] })
+  })
+
+  it('reads keys sync delivered as lists instead of text, without throwing', () => {
+    // A throw here stops the app at its start screen, since start-up waits on the repair.
+    const fields = stationCallFields({ stationCall: 'K8ERS', allStationCalls: ['K8ERS', 'W8BKS'], stationCallPlusArray: 'W8BKS' })
+    expect(fields).toEqual({ stationCall: 'K8ERS', allStationCalls: 'K8ERS, W8BKS', stationCallPlus: 'K8ERS+1', stationCallPlusArray: ['W8BKS'] })
+    expect(stationCallFields({ stationCall: ['K8ERS', 'W8BKS'], allStationCalls: 42 }).stationCallPlusArray).toEqual(['W8BKS'])
+  })
+
   it('reads a stationCall holding several calls as that list', () => {
     // Written that way, the whole string would be one station named "K8ERS, W8BKS" in exports and spots.
     expect(stationCallFields({ stationCall: 'K8ERS, W8BKS' })).toEqual({

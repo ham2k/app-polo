@@ -41,7 +41,7 @@ export function WrappedSettingsItem ({ navigation }) {
       accessibilityLabel={`${title}. ${description}`}
       style={{ height: ROW_HEIGHT, marginHorizontal: 16, marginVertical: 8, borderRadius: 12, overflow: 'hidden', backgroundColor: INTRO_COLORS[1] }}
     >
-      {width && (
+      {width > 0 ? (
         <Svg width="100%" height="100%" viewBox={`0 0 ${SLIDE_WIDTH} ${height}`}>
           <Defs>
             <LinearGradient id="settingsBackground" x1="0" y1="0" x2="0" y2="1">
@@ -60,7 +60,7 @@ export function WrappedSettingsItem ({ navigation }) {
             {description}
           </SvgText>
         </Svg>
-      )}
+      ) : null}
     </Pressable>
   )
 }

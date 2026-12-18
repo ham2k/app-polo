@@ -270,7 +270,11 @@ export function useAutoRespotting({ t, operation, vfo, dispatch, settings, navig
     if (operation?.local?.autoRespotting) {
       if (vfo?.freq !== operation?.local?.spottedFreq) {
         dispatch(setOperationLocalData({ uuid: operation.uuid, autoRespotting: false }))
-      } else if (thirtySecondsTick - operation?.local?.spottedAt > MINUTES_FOR_AUTO_RESPOT * 60 * 1000) {
+      } else if (thirtySecondsTick - Math.max(operation?.local?.spottedAt, operation?.local?.respotTriedAt ?? 0) > MINUTES_FOR_AUTO_RESPOT * 60 * 1000) {
+        // A spot that fails leaves `spottedAt` as it was, so timed from that alone the next tick would
+        // post again: every 30 seconds, to every network, alert and all. Timed from the last try too,
+        // a failing respot is retried on the same schedule as a working one.
+        dispatch(setOperationLocalData({ uuid: operation.uuid, respotTriedAt: new Date().getTime() }))
         postSpots({ t, isSelfSpotting: true, operation, vfo, comments: operation?.local?.spottedComments ?? '', hooksWithSpotting, dispatch, settings })
       }
     }

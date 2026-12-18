@@ -4,15 +4,17 @@
 import { repairOperationStationCalls } from './repairStationCalls'
 
 jest.mock('./operationsDB', () => ({ saveOperation: (operation) => ({ type: 'saveOperation', operation }) }))
+jest.mock('../../../distro', () => ({ reportError: jest.fn() }))
 jest.mock('../operationsSlice', () => ({
   actions: { setOperation: (operation) => ({ type: 'setOperation', operation }) },
   selectAllOperations: (state) => state.operations.info
 }))
 
-async function repair (operations) {
+async function repair (operations, { onDispatch } = {}) {
   const dispatched = []
   const state = { operations: { info: Object.fromEntries(operations.map(op => [op.uuid, op])) } }
-  await repairOperationStationCalls()((action) => { dispatched.push(action); return action }, () => state)
+  const dispatch = (action) => { dispatched.push(action); onDispatch?.(action, state); return action }
+  await repairOperationStationCalls()(dispatch, () => state)
   return dispatched.filter(action => action.type === 'saveOperation').map(action => action.operation)
 }
 
@@ -45,5 +47,34 @@ describe('repairOperationStationCalls', () => {
       { uuid: 'deleted', deleted: true, stationCall: 'G5OLD/P', allStationCalls: 'GM5OLD/P' }
     ])
     expect(saved).toEqual([])
+  })
+
+  it('keeps the other calls of an operation that stores them only in the array', async () => {
+    // Saved one-call, W8BKS would vanish from spots and exports, and sync would carry that everywhere.
+    const saved = await repair([{ uuid: 'op', stationCall: 'K8ERS', stationCallPlusArray: ['W8BKS'] }])
+    expect(saved).toEqual([])
+  })
+
+  it('writes the operation as it is when its turn comes, not as it was when the loop began', async () => {
+    // Startup sync runs alongside: an edit merged from another device meanwhile must survive.
+    const saved = await repair([
+      { uuid: 'first', stationCall: 'K8ERS, W8BKS' },
+      { uuid: 'second', stationCall: 'G5OLD/P', allStationCalls: 'GM5OLD/P', title: 'old title' }
+    ], {
+      onDispatch: (action, state) => {
+        if (action.operation?.uuid === 'first') state.operations.info.second = { ...state.operations.info.second, title: 'synced title' }
+      }
+    })
+    expect(saved.find(op => op.uuid === 'second').title).toBe('synced title')
+  })
+
+  it('reports an operation it cannot repair and carries on, so the app still leaves its start screen', async () => {
+    const { reportError } = require('../../../distro')
+    const exploding = { uuid: 'bad', stationCall: 'K8ERS, W8BKS' }
+    const saved = await repair([exploding, { uuid: 'good', stationCall: 'G5OLD/P', allStationCalls: 'GM5OLD/P' }], {
+      onDispatch: (action) => { if (action.operation?.uuid === 'bad') throw new Error('disk full') }
+    })
+    expect(reportError).toHaveBeenCalled()
+    expect(saved.map(op => op.uuid)).toEqual(['bad', 'good'])
   })
 })

@@ -18,19 +18,31 @@ export function stationCallFields (operation) {
     return { stationCall: operation?.stationCall, allStationCalls: undefined, stationCallPlus: undefined, stationCallPlusArray: undefined }
   }
 
-  const listed = splitCalls(operation.allStationCalls)
+  // With no list typed, the array is the only record of the other calls (operations written before
+  // `allStationCalls`, or by another app), so the list is read from it rather than dropped.
+  const listed = splitCalls(operation.allStationCalls).length > 0
+    ? splitCalls(operation.allStationCalls)
+    : [stationCall, ...splitCalls(operation.stationCallPlusArray)]
   const agrees = typed.length === 1 && listed[0]?.toUpperCase() === stationCall.toUpperCase()
   const others = (agrees ? listed : typed).slice(1)
   return {
     stationCall,
-    allStationCalls: agrees ? operation.allStationCalls : operation.stationCall.trim(),
+    allStationCalls: agrees ? asText(operation.allStationCalls, listed) : asText(operation.stationCall, typed).trim(),
     stationCallPlus: others.length > 0 ? `${stationCall}+${others.length}` : stationCall,
     stationCallPlusArray: others.length > 0 ? others : undefined
   }
 }
 
-function splitCalls (text) {
-  return (text ?? '').split(/[, ]+/).filter(Boolean)
+// Sync can deliver these keys as something other than text (an array of calls, say), and a throw here
+// would stop the app at its start screen, so anything that is not text or a list reads as no calls.
+function splitCalls (value) {
+  if (Array.isArray(value)) return value.flatMap(splitCalls)
+  return (typeof value === 'string' ? value : '').split(/[, ]+/).filter(Boolean)
+}
+
+// The list as typed when it is text, so a whole operation is left as written; otherwise the calls.
+function asText (value, calls) {
+  return typeof value === 'string' ? value : calls.join(', ')
 }
 
 // Whether `operation` stores calls that disagree with what `stationCallFields` reads off it. A key it
@@ -40,7 +52,8 @@ export function stationCallsNeedRepair (operation) {
   const fields = stationCallFields(operation)
   if (!fields.stationCall) return false
   return fields.stationCall !== operation.stationCall ||
-    (operation.stationCallPlusArray ?? []).join(',') !== (fields.stationCallPlusArray ?? []).join(',') ||
+    splitCalls(operation.stationCallPlusArray).join(',') !== (fields.stationCallPlusArray ?? []).join(',') ||
+    (operation.stationCallPlusArray != null && !Array.isArray(operation.stationCallPlusArray)) ||
     (operation.allStationCalls != null && operation.allStationCalls !== fields.allStationCalls) ||
     (operation.stationCallPlus != null && operation.stationCallPlus !== fields.stationCallPlus)
 }

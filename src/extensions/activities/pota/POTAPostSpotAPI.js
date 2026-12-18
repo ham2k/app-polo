@@ -40,6 +40,9 @@ export function spotParks (refs) {
 // since an n-fer of unconfirmed area risks POTA refusing it and posting nothing. Whenever the spot
 // carries fewer parks than it was given, its comments list them all as `N-fer: …`, so a hunter
 // still learns of every one.
+//
+// `otherReferences` is posted as an array, as pota.app's own spot form posts it; it is listed back
+// as a comma-separated string, which is the shape POTAExtension reads.
 export const POTAPostSpotAPI = async ({ t, calls, comments, freq, mode, refs, spotterCall }) => {
   if (GLOBAL?.flags?.services?.pota === false) return false
 
