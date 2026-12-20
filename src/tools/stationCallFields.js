@@ -19,15 +19,22 @@ export function stationCallFields (operation) {
   }
 
   // With no list typed, the array is the only record of the other calls (operations written before
-  // `allStationCalls`, or by another app), so the list is read from it rather than dropped.
-  const listed = splitCalls(operation.allStationCalls).length > 0
-    ? splitCalls(operation.allStationCalls)
-    : [stationCall, ...splitCalls(operation.stationCallPlusArray)]
+  // `allStationCalls`, or by another app), so the list is read from it rather than dropped. Unless the
+  // label says the array belongs to another first call: then it is left over from the calls that
+  // `stationCall` replaced, the stale state above, and is not this list.
+  const typedList = splitCalls(operation.allStationCalls)
+  const label = typeof operation.stationCallPlus === 'string' ? operation.stationCallPlus.toUpperCase() : undefined
+  const arrayIsCurrent = !label || label.startsWith(`${stationCall.toUpperCase()}+`)
+  const listed = typedList.length > 0
+    ? typedList
+    : [stationCall, ...(arrayIsCurrent ? splitCalls(operation.stationCallPlusArray) : [])]
   const agrees = typed.length === 1 && listed[0]?.toUpperCase() === stationCall.toUpperCase()
   const others = (agrees ? listed : typed).slice(1)
   return {
     stationCall,
-    allStationCalls: agrees ? asText(operation.allStationCalls, listed) : asText(operation.stationCall, typed).trim(),
+    allStationCalls: !agrees
+      ? asText(operation.stationCall, typed).trim()
+      : typedList.length > 0 ? asText(operation.allStationCalls, listed) : listed.join(', '),
     stationCallPlus: others.length > 0 ? `${stationCall}+${others.length}` : stationCall,
     stationCallPlusArray: others.length > 0 ? others : undefined
   }
@@ -49,10 +56,17 @@ function asText (value, calls) {
 // leaves out is no disagreement: an operation written with `stationCall` alone is already whole, and
 // rewriting it would touch every one-call operation.
 export function stationCallsNeedRepair (operation) {
+  // No call to keep (empty, blank, or not text): rewriting would clear the others with nothing in
+  // their place.
+  if (!splitCalls(operation?.stationCall)[0]) return false
   const fields = stationCallFields(operation)
-  if (!fields.stationCall) return false
+  // An array is compared as stored, since its readers (spots, exports) use its entries as they are:
+  // one holding two calls, padded or empty would read as clean once split.
+  const storedArray = Array.isArray(operation.stationCallPlusArray)
+    ? operation.stationCallPlusArray.join(',')
+    : splitCalls(operation.stationCallPlusArray).join(',')
   return fields.stationCall !== operation.stationCall ||
-    splitCalls(operation.stationCallPlusArray).join(',') !== (fields.stationCallPlusArray ?? []).join(',') ||
+    storedArray !== (fields.stationCallPlusArray ?? []).join(',') ||
     (operation.stationCallPlusArray != null && !Array.isArray(operation.stationCallPlusArray)) ||
     (operation.allStationCalls != null && operation.allStationCalls !== fields.allStationCalls) ||
     (operation.stationCallPlus != null && operation.stationCallPlus !== fields.stationCallPlus)

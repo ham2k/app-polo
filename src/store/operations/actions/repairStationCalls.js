@@ -14,17 +14,20 @@ import { saveOperation } from './operationsDB'
 // It runs alongside startup sync, so each operation is read again just before it is written: one
 // merged from another device meanwhile must not be overwritten by the copy read when the loop began,
 // then stamped newer and sent back out. It is saved before it is stored, so the store holds the
-// timestamps the save gives it. And one that fails is reported and skipped, since the app waits on
-// this before leaving its start screen.
+// timestamps the save gives it; and only the call keys and those timestamps are stored, since sync
+// and new QSOs can update the operation in the store while the save runs (its title, its counts),
+// and the rest of this copy would undo them. One that fails is reported and skipped, since the app
+// waits on this before leaving its start screen.
 export const repairOperationStationCalls = () => async (dispatch, getState) => {
   for (const uuid of Object.keys(selectAllOperations(getState()) ?? {})) {
     try {
       const operation = selectAllOperations(getState())?.[uuid]
       if (!operation?.uuid || operation.deleted || !stationCallsNeedRepair(operation)) continue
 
-      const repaired = { ...operation, ...stationCallFields(operation) }
+      const fields = stationCallFields(operation)
+      const repaired = { ...operation, ...fields }
       await dispatch(saveOperation(repaired))
-      dispatch(actions.setOperation(repaired))
+      dispatch(actions.setOperation({ uuid, ...fields, updatedAtMillis: repaired.updatedAtMillis, updatedOnDeviceId: repaired.updatedOnDeviceId }))
     } catch (error) {
       reportError('Error repairing operation station calls', error)
     }

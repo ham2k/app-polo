@@ -41,6 +41,22 @@ describe('stationCallFields', () => {
     expect(fields).toMatchObject({ stationCall: 'K8ERS', stationCallPlus: 'K8ERS+1', stationCallPlusArray: ['W8BKS'] })
   })
 
+  it('ignores an array the label says belongs to another first call', () => {
+    // Left over from the calls stationCall replaced: read as this list, W8BKS would be spotted,
+    // exported and synced as one of N0DEW's operators.
+    expect(stationCallFields({ stationCall: 'N0DEW', stationCallPlus: 'K8ERS+1', stationCallPlusArray: ['W8BKS'] })).toEqual({
+      stationCall: 'N0DEW', allStationCalls: 'N0DEW', stationCallPlus: 'N0DEW', stationCallPlusArray: undefined
+    })
+    expect(stationCallFields({ stationCall: 'k8ers', stationCallPlus: 'K8ERS+1', stationCallPlusArray: ['W8BKS'] }).stationCallPlusArray).toEqual(['W8BKS'])
+  })
+
+  it('never gives a blank list beside a real station call', () => {
+    // Templates are keyed and labelled by allStationCalls: a blank one shows no call and merges with
+    // every other such operation.
+    expect(stationCallFields({ stationCall: 'K8ERS', allStationCalls: '' }).allStationCalls).toEqual('K8ERS')
+    expect(stationCallFields({ stationCall: 'K8ERS', allStationCalls: ' ', stationCallPlusArray: ['W8BKS'] }).allStationCalls).toEqual('K8ERS, W8BKS')
+  })
+
   it('reads keys sync delivered as lists instead of text, without throwing', () => {
     // A throw here stops the app at its start screen, since start-up waits on the repair.
     const fields = stationCallFields({ stationCall: 'K8ERS', allStationCalls: ['K8ERS', 'W8BKS'], stationCallPlusArray: 'W8BKS' })
