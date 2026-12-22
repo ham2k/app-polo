@@ -284,3 +284,23 @@ describe('qsonToADIF operator', () => {
     expect(adif).toMatch(/<OPERATOR:\d+>K1OP/)
   })
 })
+
+describe('qsonToADIF onlyADIFFields', () => {
+  it('writes only the listed fields, and none of the operation events', () => {
+    const adif = qsonToADIF({
+      operation: { ...baseOperation(), userTitle: 'Park day', notes: 'private notes' },
+      settings: baseSettings,
+      qsos: [
+        { uuid: 'start', startAtMillis: 1000, event: { event: 'break', note: 'lunch' } },
+        baseQSO({ uuid: 'q1', call: 'K1AAA', startAtMillis: 2000 })
+      ],
+      handler: handlerWithContextFields(),
+      format: 'adif',
+      onlyADIFFields: ['CALL', 'X_OP_REF', 'APP_HAM2K_OP_TITLE']
+    })
+
+    expect(adif).toMatch(/<APP_HAM2K_OP_TITLE:8>Park day/)
+    expect(adif).not.toMatch(/APP_HAM2K_OP_NOTES|APP_HAM2K_BREAK|lunch/)
+    expect(adif.split('<EOH>')[1].trim()).toEqual('<CALL:5>K1AAA <X_OP_REF:7>US-1111 <EOR>')
+  })
+})

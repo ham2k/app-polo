@@ -12,7 +12,7 @@ import { refsForSegment } from './segmentRefs'
 
 const DEBUG = false
 
-export function qsonToADIF ({ operation, settings, qsos, handler, format, title, exportType, includeOtherRefs, combineSegmentRefs, ADIFNotesTemplate, ADIFCommentTemplate, ADIFQslMsgTemplate }) {
+export function qsonToADIF ({ operation, settings, qsos, handler, format, title, exportType, includeOtherRefs, combineSegmentRefs, ADIFNotesTemplate, ADIFCommentTemplate, ADIFQslMsgTemplate, onlyADIFFields }) {
   if (DEBUG) console.log('qsonToADIF operation', { ...operation })
   const templates = {
     key: `${handler.key}-${format}-${exportType ?? 'export'}`
@@ -24,6 +24,12 @@ export function qsonToADIF ({ operation, settings, qsos, handler, format, title,
   templates.exportSettings = { ...defaultSettings, ...handlerSettings }
   const privateData = (templates.exportSettings.privateData ?? handlerSettings.privateDataDefault)
   const ignoreLookupData = (templates.exportSettings.ignoreLookupData ?? handlerSettings.ignoreLookupDataDefault)
+
+  // A program that reads only some fields, such as WWFF, names them in its export option's
+  // `onlyADIFFields`: every other field is left out of the records and the header, and so are the
+  // operation's events and the handler's own header fields, which only a full log carries.
+  const allowedFields = onlyADIFFields ? new Set(onlyADIFFields) : undefined
+  const allows = (name) => !allowedFields || allowedFields.has(name)
 
   templates.context = templateContextForOneExport({ settings, operation, handler })
   templates.partials = basePartialTemplates({ settings })
@@ -53,10 +59,10 @@ export function qsonToADIF ({ operation, settings, qsos, handler, format, title,
   str += adifField('ADIF_VER', '3.1.5', { newLine: true })
   str += adifField('PROGRAMID', 'Ham2K Portable Logger', { newLine: true })
   str += adifField('PROGRAMVERSION', packageJson.version, { newLine: true })
-  if (operation.userTitle && privateData) str += adifField('APP_HAM2K_OP_TITLE', escapeForHeader(operation.userTitle), { newLine: true })
-  if (operation.notes && privateData) str += adifField('APP_HAM2K_OP_NOTES', escapeForHeader(operation.notes), { newLine: true })
+  if (operation.userTitle && privateData && allows('APP_HAM2K_OP_TITLE')) str += adifField('APP_HAM2K_OP_TITLE', escapeForHeader(operation.userTitle), { newLine: true })
+  if (operation.notes && privateData && allows('APP_HAM2K_OP_NOTES')) str += adifField('APP_HAM2K_OP_NOTES', escapeForHeader(operation.notes), { newLine: true })
 
-  if (handler.adifFieldsForHeader) {
+  if (handler.adifFieldsForHeader && !allowedFields) {
     str += escapeForHeader(handler.adifFieldsForHeader({ qsos, operation, common, mainHandler: true, privateData, templates }) ?? []).join('\n')
   }
   if (handler?.adifHeaderComment) str += escapeForHeader(handler.adifHeaderComment({ qsos, operation, common, mainHandler: true, privateData, templates })) + '\n'
@@ -66,7 +72,7 @@ export function qsonToADIF ({ operation, settings, qsos, handler, format, title,
   qsos.forEach(qso => {
     if (qso.deleted) return
     if (qso.event) {
-      if (privateData) {
+      if (privateData && !allowedFields) {
         if (qso.event.event === 'break' || qso.event.event === 'start') str += '\n'
 
         const eventRecord = `${fmtISODateTime(qso.startAtMillis)}: ${qso.event.note ?? qso.event.message ?? qso.event.description?.replaceAll(/ • /g, ' * ') ?? qso.event.event ?? ''}`
@@ -164,7 +170,7 @@ export function qsonToADIF ({ operation, settings, qsos, handler, format, title,
         })
       }
 
-      str += adifRow(fields)
+      str += adifRow(fields, allows)
     })
   })
 
@@ -257,9 +263,10 @@ function adifFieldsForOneQSO ({ qso, operation, common, privateData, templates, 
   return fields
 }
 
-function adifRow (fields) {
+function adifRow (fields, allows = () => true) {
   return fields
     .filter(field => field[1] !== false)
+    .filter(field => allows(Object.keys(field)[0]))
     .map(field => adifField(Object.keys(field)[0], Object.values(field)[0]))
     .join('') + '<EOR>\n'
 }

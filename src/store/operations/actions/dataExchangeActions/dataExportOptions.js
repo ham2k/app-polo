@@ -193,7 +193,9 @@ export function dataExportOptions({ operation, qsos, settings, ourInfo }) {
       exportSettings.private = privateData
       exportSettings.ignoreLookupData = ignoreLookupData
     }
-    const nameTemplate = compileTemplateForOperation(exportSettings?.nameTemplate || option.nameTemplate || '{{> DefaultName}}', { settings })
+    // A program that files logs by their name, such as WWFF, sets `nameTemplateRequired`: its
+    // name holds over the operator's own templates, which the settings screen doesn't offer for it.
+    const nameTemplate = compileTemplateForOperation((option.nameTemplateRequired && option.nameTemplate) || exportSettings?.nameTemplate || option.nameTemplate || '{{> DefaultName}}', { settings })
     const titleTemplate = compileTemplateForOperation(exportSettings?.titleTemplate || option.titleTemplate || '{{> DefaultTitle}}', { settings })
     const partials = basePartialTemplates({ settings })
     const data = extraDataForTemplates({ settings })
@@ -224,7 +226,7 @@ export function dataExportOptions({ operation, qsos, settings, ourInfo }) {
       }
 
       const extension = DATA_EXTENSIONS[option.format] || DATA_EXTENSIONS.other
-      if (!fileName.endsWith(`.${extension}`)) {
+      if (!fileName.toLowerCase().endsWith(`.${extension}`)) {
         fileName = `${fileName}.${extension}`
       }
       fileName = fileName.replace(/[/\\:]/g, '-')

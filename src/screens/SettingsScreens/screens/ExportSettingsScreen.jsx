@@ -184,20 +184,24 @@ export default function ExportSettingsScreen({ navigation, splitView }) {
               if (option.format === 'adif') {
                 data.editableSettings.push({
                   key: 'ADIFNotesTemplate',
+                  field: 'NOTES',
                   label: t('screens.exportSettings.adifNotes', 'ADIF QSO Notes'),
                   default: option.ADIFNotesTemplate || defaultPartials.ADIFNotes
                 })
                 data.editableSettings.push({
                   key: 'ADIFCommentTemplate',
+                  field: 'COMMENT',
                   label: t('screens.exportSettings.adifComments', 'ADIF QSO Comments'),
                   default: option.ADIFCommentTemplate || defaultPartials.ADIFComment
                 })
                 data.editableSettings.push({
                   key: 'ADIFQslMsgTemplate',
+                  field: 'QSLMSG',
                   label: t('screens.exportSettings.adifQSLMessage', 'ADIF QSL Message'),
                   default: option.ADIFQslMsgTemplate || defaultPartials.ADIFQslMsg
                 })
               }
+              data.editableSettings = editableFor(option, data.editableSettings)
               newExportTypes.push(data)
             })
           }
@@ -253,20 +257,24 @@ export default function ExportSettingsScreen({ navigation, splitView }) {
           if (option.format === 'adif') {
             data.editableSettings.push({
               key: 'ADIFNotesTemplate',
+              field: 'NOTES',
               label: t('screens.exportSettings.adifNotes', 'ADIF QSO Notes'),
               default: option.ADIFNotesTemplate || defaultPartials.ADIFNotes
             })
             data.editableSettings.push({
               key: 'ADIFCommentTemplate',
+              field: 'COMMENT',
               label: t('screens.exportSettings.adifComments', 'ADIF QSO Comments'),
               default: option.ADIFCommentTemplate || defaultPartials.ADIFComment
             })
             data.editableSettings.push({
               key: 'ADIFQslMsgTemplate',
+              field: 'QSLMSG',
               label: t('screens.exportSettings.adifQSLMessage', 'ADIF QSL Message'),
               default: option.ADIFQslMsgTemplate || defaultPartials.ADIFQslMsg
             })
           }
+          data.editableSettings = editableFor(option, data.editableSettings)
           newExportTypes.push(data)
         })
       })
@@ -389,6 +397,16 @@ Attributes for the log being exported
       </ScrollView>
     </ScreenContainer>
   )
+}
+
+/// The templates an operator can change for [option]: not the file name when the program requires
+/// its own, nor an ADIF field the program's file leaves out.
+function editableFor(option, editableSettings) {
+  return editableSettings.filter(setting => {
+    if (setting.key === 'nameTemplate' && option.nameTemplateRequired) return false
+    if (setting.field && option.onlyADIFFields && !option.onlyADIFFields.includes(setting.field)) return false
+    return true
+  })
 }
 
 function OneExportSetting({ setting, settings, styles, sampleData, dispatch, exportType }) {

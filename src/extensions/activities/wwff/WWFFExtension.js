@@ -5,7 +5,8 @@ import { parseCallsign } from '@ham2k/lib-callsigns'
 import { annotateFromCountryFile } from '@ham2k/lib-country-files'
 import { gridToLocation, distanceOnEarth } from '@ham2k/lib-geo-tools'
 import { bandForFrequency } from '@ham2k/lib-operation-data'
-import { filterRefs, findRef, refsToString } from '@ham2k/lib-qson-tools'
+import { fmtISODate } from '@ham2k/lib-format-tools'
+import { filterQSOsWithSectionRefs, filterRefs, findRef, refsToString } from '@ham2k/lib-qson-tools'
 
 import GLOBAL from '../../../GLOBAL'
 
@@ -148,6 +149,23 @@ const ActivatorLoggingControl = {
   optionType: 'mandatory'
 }
 
+export const WWFF_ADIF_FIELDS = [
+  'CALL', 'QSO_DATE', 'TIME_ON', 'BAND', 'MODE', 'SUBMODE', 'STATION_CALLSIGN', 'OPERATOR',
+  'MY_SIG', 'MY_SIG_INFO', 'SIG', 'SIG_INFO', 'APP_HAM2K_OP_TITLE'
+]
+
+/// When [ref]'s activation began: its first contact, not counting notes or other events, which can be
+/// logged days before, nor the contacts made at another park earlier in the operation, nor a contact
+/// with the station's own call, which the export leaves out. An operation with no contacts there yet
+/// falls back to its own start, and then to now.
+function firstContactMillis({ operation, qsos, ref }) {
+  const times = filterQSOsWithSectionRefs({ qsos: qsos ?? [], operation, withSectionRefs: [ref] })
+    .filter(qso => qso.their?.call !== operation?.stationCall)
+    .map(qso => qso.startAtMillis)
+    .filter(millis => millis > 0)
+  return times.length > 0 ? Math.min(...times) : (operation?.startAtMillisMin || Date.now())
+}
+
 export const ReferenceHandler = {
   ...Info,
 
@@ -211,18 +229,26 @@ export const ReferenceHandler = {
     }
   },
 
-  suggestExportOptions: ({ operation, ref, settings }) => {
+  suggestExportOptions: ({ operation, qsos, ref, settings }) => {
     if (ref?.type === Info.activationType && ref?.ref) {
       return [{
         format: 'adif',
         exportData: { refs: [ref] }, // exports only see this one ref
-        // Note that compact format uses a space instead of - because of WWFF requirements
-        nameTemplate: '{{log.station}}@{{log.ref}} {{compact op.date}}',
+        // WWFF's own format, whatever the operator's file name settings: "{callsign} @ {reference} {date}.ADI",
+        // dated by the activation's first day, as in "M0YMA-P @ GFF-0354 20191209.ADI". The slash in a
+        // portable call becomes a dash when the name is made safe for a file.
+        // https://wwff.co/rules-faq/confirming-and-sending-log/
+        nameTemplate: '{{#if log.station}}{{log.station}} @ {{/if}}{{log.ref}} {{compact log.activationDate}}.ADI',
+        templateData: { activationDate: fmtISODate(firstContactMillis({ operation, qsos, ref })) },
+        nameTemplateRequired: true,
         titleTemplate: '{{>RefActivityTitle}}',
         // WWFF prefers ADIF files with no notes, comments, or QSL messages
         ADIFNotesTemplate: '',
         ADIFCommentTemplate: '',
-        ADIFQslMsgTemplate: ''
+        ADIFQslMsgTemplate: '',
+        // Only the fields WWFF reads, and SUBMODE, without which an FT4 contact reads as a bare MFSK.
+        // The operation's title stays in the header; its notes don't.
+        onlyADIFFields: WWFF_ADIF_FIELDS
       }]
     }
   },
