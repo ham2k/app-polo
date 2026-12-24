@@ -223,9 +223,10 @@ function adifFieldsForOneQSO ({ qso, operation, common, privateData, templates, 
     { STATE: qso.their?.state ?? qso.their?.guess?.state },
     { CNTY: privateData && _cleanCounty(qso.their?.county ?? qso.their?.guess?.county, qso.their?.state ?? qso.their?.guess?.state) },
     { CQZ: qso.their?.cqZone ?? qso.their?.guess?.cqZone },
-    { ITUZ: qso.their?.ituZone ?? qso.their?.guess?.ituZone },
-    { ARRL_SECT: qso.their.arrlSection }
+    { ITUZ: qso.their?.ituZone ?? qso.their?.guess?.ituZone }
   ]
+  // Only when there is one: an empty field here would keep out the section received in a Field Day contact
+  if (qso.their.arrlSection) fields.push({ ARRL_SECT: qso.their.arrlSection })
 
   const templateContext = { ...templates.context, qso: { ...qso, notes: privateData ? qso.notes : '' } }
   let val

@@ -150,6 +150,7 @@
       "messages": {
         "duplicate": "Duplicate",
         "invalidBand": "Invalid Band",
+        "invalidMode": "Invalid Mode",
         "ourGrid": "Missing our location",
         "theirGrid": "Missing their grid",
         "shortGrid": "Grid too short",

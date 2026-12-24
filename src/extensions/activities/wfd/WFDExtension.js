@@ -34,6 +34,12 @@ export const Info = {
   infoURL: 'https://www.winterfieldday.org/'
 }
 
+const INVALID_BANDS = ['60m', '30m', '17m', '12m']
+
+// The "WSJT modes" the rules bar, with the submodes a log may carry them as (JT65B, Q65-30A).
+// A list, and not every mode WSJT-X sends: its JTTY is allowed.
+const INVALID_MODES = /^(FT[248]|FST4W?|JT4[A-G]?|JT9([A-H -].*)?|JT65([A-C].*)?|Q65.*|MSK144|WSPR|ECHO)$/
+
 const Extension = {
   ...Info,
   category: 'fieldOps',
@@ -94,7 +100,10 @@ const ReferenceHandler = {
         {
           format: 'adif',
           exportName: 'Winter Field Day',
-          nameTemplate: '{{>OtherActivityName}}',
+          // The rules ask for the event callsign alone, as in "K4SCO.adi", whatever the operator's
+          // file name settings: https://winterfieldday.org/sop.php
+          nameTemplate: '{{#if log.station}}{{log.station}}{{else}}WFD{{/if}}',
+          nameTemplateRequired: true,
           titleTemplate: '{{>OtherActivityTitle}}'
         }
         // WFD prefers users not to submit Cabrillo files
@@ -138,10 +147,12 @@ const ReferenceHandler = {
     // Include `CONTEST_ID` even if we're not the main handler, if the Operation is a WFD operation
     const opRef = findRef(common, Info.key)
     if (opRef) {
+      // In ADIF these two are the contacted station's: what they sent us, not what we sent
+      const qsoRef = findRef(qso, Info.key)
       return ([
         { CONTEST_ID: 'WFD' },
-        { CLASS: opRef?.class },
-        { ARRL_SECT: opRef?.location }
+        { CLASS: qsoRef?.class },
+        { ARRL_SECT: qsoRef?.location }
       ])
     }
   },
@@ -155,11 +166,15 @@ const ReferenceHandler = {
 
   scoringForQSO: ({ qso, qsos, operation, ref, score }) => {
     const { band, mode, uuid, startAtMillis } = qso
-    const superMode = superModeForMode(mode)
+    const superMode = _modeGroup(mode)
+
+    if (INVALID_BANDS.includes(band)) return { value: 0, alerts: ['invalidBand'], type: Info.key }
+    if (INVALID_MODES.test(mode)) return { value: 0, alerts: ['invalidMode'], type: Info.key }
+    if (!_earnsCredit(qso)) return { value: 0, type: Info.key }
 
     const qsoRef = findRef(qso, Info.key)
 
-    const nearDupes = qsos.filter(q => !q.deleted && (startAtMillis ? q.startAtMillis < startAtMillis : true) && q.their.call === qso.their.call && q.uuid !== uuid)
+    const nearDupes = qsos.filter(q => !q.deleted && (startAtMillis ? q.startAtMillis < startAtMillis : true) && q.their.call === qso.their.call && q.uuid !== uuid && _earnsCredit(q))
 
     const value = superMode === 'PHONE' ? 1 : 2
     const scoring = { value, theirSection: qsoRef?.location, mode: superMode, band }
@@ -176,8 +191,8 @@ const ReferenceHandler = {
       return scoring
     } else {
       const sameBand = nearDupes.filter(q => q.band === band).length !== 0
-      const sameMode = nearDupes.filter(q => superModeForMode(q.mode) === superMode).length !== 0
-      const sameBandMode = nearDupes.filter(q => q.band === band && q.mode === mode).length !== 0
+      const sameMode = nearDupes.filter(q => _modeGroup(q.mode) === superMode).length !== 0
+      const sameBandMode = nearDupes.filter(q => q.band === band && _modeGroup(q.mode) === superMode).length !== 0
       if (sameBandMode) {
         return { ...scoring, value: 0, alerts: ['duplicate'] }
       } else {
@@ -290,7 +305,21 @@ const ReferenceHandler = {
   }
 }
 
-const WFD_CLASS_REGEX = /^[1-9]+[HIMO]$/
+// The rules count a station once per band in each of three modes: phone, CW (MCW included) and digital
+function _modeGroup(mode) {
+  return mode === 'MCW' ? 'CW' : superModeForMode(mode)
+}
+
+// A contact on a barred band or mode, or through a satellite, earns nothing.
+// Nor does it make a later one with the same station a duplicate.
+function _earnsCredit(qso) {
+  return !INVALID_BANDS.includes(qso.band) && !INVALID_MODES.test(qso.mode) && !findRef(qso, 'satellite')
+}
+
+const WFD_CLASS_REGEX = /^[1-9][0-9]*[HIMO]$/
+
+// Winter Field Day takes RAC's Yukon section, which ARRL Field Day counts in the Territories
+const WFD_PREFIX_TO_LOCATION = { ...PREFIX_TO_LOCATION, VY1: 'YT' }
 
 export const WFD_LOCATION_VALUES = { ...ARRL_SECTIONS, ...RAC_SECTIONS, MX: 'Mexico', DX: 'Other DX' }
 export const WFD_LOCATIONS = Object.keys(WFD_LOCATION_VALUES)
@@ -389,7 +418,7 @@ function _defaultLocationFor({ qso, qsos, operation }) {
   const entityPrefix = qso?.their?.entityPrefix || qso?.their?.guess?.entityPrefix
   const prefix = qso?.their?.prefix || qso?.their?.guess?.prefix
 
-  if (PREFIX_TO_LOCATION[prefix]) return PREFIX_TO_LOCATION[prefix]
+  if (WFD_PREFIX_TO_LOCATION[prefix]) return WFD_PREFIX_TO_LOCATION[prefix]
   else if (entityPrefix === 'XE') return 'MX'
   else if (entityPrefix && (entityPrefix !== 'K' && entityPrefix !== 'VE')) return 'DX'
   else return undefined

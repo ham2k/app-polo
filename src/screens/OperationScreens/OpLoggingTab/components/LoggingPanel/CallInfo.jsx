@@ -24,6 +24,7 @@ import { useCallLookup } from './useCallLookup'
 export const MESSAGES_FOR_SCORING = {
   duplicate: 'Dupe!',
   invalidBand: 'Invalid Band',
+  invalidMode: 'Invalid Mode',
   ourGrid: 'Missing our location',
   theirGrid: 'Missing their grid',
   shortGrid: 'Grid too short',

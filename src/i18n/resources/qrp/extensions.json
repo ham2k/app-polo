@@ -821,7 +821,12 @@
       },
       "objectiveName": {
         "altPower": "alternative power",
+        "stationAltPower": "station on alternative power",
+        "fullAltPower": "100% alternative power",
         "awayFromHome": "operate away from home",
+        "multipleAntennas": "multiple antennas",
+        "sstvImage": "wfd sstv image",
+        "crossBandRepeater": "cross-band repeater",
         "fmSatelliteContact": "fm satellite contact",
         "ssbSatelliteContact": "ssb or cw satellite contact",
         "winlinkEmails": "winlink emails",
@@ -834,7 +839,12 @@
       },
       "objectiveDescription": {
         "altPower": "operate 100% on alternative power, such as batteries, solar, wind, etc.",
-        "awayFromHome": "set up your field station at least ½ mile away from home.",
+        "stationAltPower": "run all your station equipment on alternative power for the whole event, laptops and accessories included.",
+        "fullAltPower": "run everything on alternative power for the whole event: station, lights, heating and appliances. earns the station objective too.",
+        "awayFromHome": "set up your field station more than ½ mile away from home.",
+        "multipleAntennas": "deploy at least two antennas that were not already installed, and make at least one contact on each.",
+        "sstvImage": "send and receive the official wfd sstv image in a contact, and log it.",
+        "crossBandRepeater": "set up a cross-band repeater and make at least three contacts through it. do not log these contacts.",
         "fmSatelliteContact": "make at least 1 fm satellite contact during the operating period.",
         "ssbSatelliteContact": "make at least one contact using ssb or cw.",
         "winlinkEmails": "send and receive at least one email from using winlink over rf.",
@@ -845,7 +855,7 @@
         "qrpOperation": "operate on qrp power levels (10w or less on phone, 5w or less on cw or digital).",
         "sixContinuousHours": "operate for at least six continuous hours during the operating period."
       },
-      "information-md": "class for winter field day is, for example `2m`:\n\n  - `1`, `2`, `3`… for the number of transmitters.\n  - `h` for home station\n  - `i` for indoors\n  - `o` for outdoors\n  - `m` for mobile or mobile stationary\n\nlocation is the arrl section, rac section, `mx` for mexico, or `dx` for anywhere else.\n\nmore info in the **[official rules](https://www.winterfieldday.com/sop.php)**."
+      "information-md": "class for winter field day is, for example `2m`:\n\n  - `1`, `2`, `3`… for the number of transmitters.\n  - `h` for home station\n  - `i` for indoors\n  - `o` for outdoors\n  - `m` for mobile or mobile stationary\n\nlocation is the arrl section, rac section, `mx` for mexico, or `dx` for anywhere else.\n\nmore info in the **[official rules](https://winterfieldday.org/sop.php)**."
     },
     "wwbota": {
       "name": "wwbota: world wide bunker awards",

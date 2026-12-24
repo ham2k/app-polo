@@ -134,10 +134,12 @@ const ReferenceHandler = {
     // Include `CONTEST_ID` even if we're not the main handler, if the Operation is a FD operation
     const opRef = findRef(common, Info.key)
     if (opRef) {
+      // In ADIF these two are the contacted station's: what they sent us, not what we sent
+      const qsoRef = findRef(qso, Info.key)
       return ([
         { CONTEST_ID: 'ARRL-FIELD-DAY' },
-        { CLASS: opRef?.class },
-        { ARRL_SECT: opRef?.location }
+        { CLASS: qsoRef?.class },
+        { ARRL_SECT: qsoRef?.location }
       ])
     }
   },
