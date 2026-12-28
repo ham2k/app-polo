@@ -19,6 +19,7 @@ import { apiWWBOTA } from '../../../store/apis/apiWWBOTA'
 import { LOCATION_ACCURACY } from '../../constants'
 import { WWBOTAPostOtherSpot } from './WWBOTAPostOtherSpot'
 import GLOBAL from '../../../GLOBAL'
+import { dataFromSpotsQuery } from '../../shared/spotSources'
 
 const Extension = {
   ...Info,
@@ -76,7 +77,7 @@ const SpotsHook = {
       const apiResults = await dispatch((_dispatch, getState) => apiWWBOTA.endpoints.spots.select({})(getState()))
 
       apiPromise.unsubscribe && apiPromise.unsubscribe()
-      spots = apiResults.data || []
+      spots = dataFromSpotsQuery(apiResults) || []
     }
 
     const qsos = []

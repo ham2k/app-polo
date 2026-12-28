@@ -19,6 +19,7 @@ import { TOTAActivityOptions } from './TOTAActivityOptions'
 import { TOTALoggingControl } from './TOTALoggingControl'
 import { TOTAPostSelfSpot } from './TOTAPostSelfSpot'
 import { TOTAPostOtherSpot } from './TOTAPostOtherSpot'
+import { dataFromSpotsQuery } from '../../shared/spotSources'
 
 const Extension = {
   ...Info,
@@ -72,7 +73,7 @@ const SpotsHook = {
       const apiResults = await dispatch((_dispatch, getState) => apiTOTA.endpoints.spots.select({})(getState()))
 
       apiPromise.unsubscribe && apiPromise.unsubscribe()
-      spots = apiResults.data?.spots || []
+      spots = dataFromSpotsQuery(apiResults)?.spots || []
     }
 
     const today = new Date()

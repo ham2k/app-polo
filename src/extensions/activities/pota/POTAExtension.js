@@ -21,6 +21,7 @@ import { LOCATION_ACCURACY } from '../../constants'
 import { ConfirmFromSpotsHook } from './POTAConfirmFromSpots'
 import GLOBAL from '../../../GLOBAL'
 import { generateActivityDailyAccumulator, generateActivityScorer, generateActivitySumarizer } from '../../shared/activityScoring'
+import { dataFromSpotsQuery } from '../../shared/spotSources'
 
 const Extension = {
   ...Info,
@@ -79,7 +80,7 @@ const SpotsHook = {
       const apiResults = await dispatch((_dispatch, getState) => apiPOTA.endpoints.spots.select({})(getState()))
 
       apiPromise.unsubscribe && apiPromise.unsubscribe()
-      spots = apiResults.data || []
+      spots = dataFromSpotsQuery(apiResults) || []
     }
     return spots.filter(spot => !spot.comments?.match(/QRT/i)).map(spot => {
       // An n-fer's other parks come in `otherReferences`, a comma-separated string, all in the

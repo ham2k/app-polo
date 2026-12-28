@@ -914,6 +914,7 @@
       "spotsCount_other": "{{fmtCount}} spots",
       "showingSpots": "showing {{count}} out of {{total}}",
       "loadingSpots": "loading spots…",
+      "refreshFailed": "could not refresh {{sources}}",
       "sections": {
         "specialSpots": "special spots",
         "newMultipliers": "new multipliers",

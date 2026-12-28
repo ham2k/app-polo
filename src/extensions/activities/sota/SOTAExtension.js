@@ -23,6 +23,7 @@ import { SOTAAccountSetting } from './SOTAAccount'
 import { SOTAPostSelfSpot } from './SOTAPostSelfSpot'
 import { SOTAPostOtherSpot } from './SOTAPostOtherSpot'
 import { generateActivityDailyAccumulator, generateActivityScorer, generateActivitySumarizer } from '../../shared/activityScoring'
+import { dataFromSpotsQuery } from '../../shared/spotSources'
 
 const Extension = {
   ...Info,
@@ -141,7 +142,7 @@ const SpotsHook = {
       const apiEpochResults = await dispatch((_dispatch, getState) => apiSOTA.endpoints.epoch.select({})(getState()))
 
       apiEpochPromise.unsubscribe && apiEpochPromise.unsubscribe()
-      const epoch = apiEpochResults.data
+      const epoch = dataFromSpotsQuery(apiEpochResults)
 
       // If epoch not changed, will returned cached result
       const apiPromise = await dispatch(apiSOTA.endpoints.spots.initiate({ limit: -1, epoch })) // -1 == 1hour
@@ -149,7 +150,7 @@ const SpotsHook = {
       const apiResults = await dispatch((_dispatch, getState) => apiSOTA.endpoints.spots.select({ limit: -1, epoch })(getState()))
 
       apiPromise.unsubscribe && apiPromise.unsubscribe()
-      spots = apiResults.data || []
+      spots = dataFromSpotsQuery(apiResults) || []
 
       // null out any old caches to reduce memory
       const caches = await dispatch((_dispatch, getState) => apiSOTA.util.selectCachedArgsForQuery(getState(), 'spots'))

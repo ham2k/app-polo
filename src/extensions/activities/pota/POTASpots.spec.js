@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 let mockListed = []
+let mockError
 jest.mock('react-native', () => ({ Alert: { alert: jest.fn() } }))
 jest.mock('../../../distro', () => ({ reportError: jest.fn() }))
 jest.mock('../../registry', () => ({ findBestHook: () => undefined, findHooks: () => [] }))
@@ -12,7 +13,7 @@ jest.mock('./POTALoggingControl', () => ({}))
 jest.mock('../../../ui', () => ({}))
 jest.mock('../../../store/apis/apiPOTA', () => ({
   apiPOTA: {
-    endpoints: { spots: { initiate: () => ({}), select: () => () => ({ data: mockListed }) } },
+    endpoints: { spots: { initiate: () => ({}), select: () => () => ({ data: mockListed, error: mockError }) } },
     util: { getRunningQueriesThunk: () => [] }
   },
   directLookupPark: () => null
@@ -64,6 +65,14 @@ describe('POTA spots from the list', () => {
     ]
     const spots = await hooks.spots.fetchSpots({ online: true, settings: {}, dispatch })
     expect(spots.map(spot => spot.refs.map(r => r.ref))).toEqual([['US-1234', 'US-3752'], ['US-1234', 'US-3752']])
+  })
+
+  it('fails when the refresh did, instead of passing off the spots it already had', async () => {
+    // Returned as new, they age past the operator's filter until the list reads "Showing 0 out of N".
+    mockListed = [listedSpot]
+    mockError = { status: 'TIMEOUT_ERROR' }
+    await expect(hooks.spots.fetchSpots({ online: true, settings: {}, dispatch })).rejects.toThrow('TIMEOUT_ERROR')
+    mockError = undefined
   })
 })
 

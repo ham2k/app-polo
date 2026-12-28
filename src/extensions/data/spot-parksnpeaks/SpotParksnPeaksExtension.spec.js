@@ -79,6 +79,26 @@ describe('ParksnPeaks spot feed', () => {
     expect(spots[0].refs).toEqual([{ ref: 'VK-RCG2', type: 'siota' }])
     expect(spots[0].spot.icon).toBe('siota-icon')
   })
+
+  it('is unavailable, not broken, when the site is down or answers with something else', async () => {
+    // Any other error gets reported as a bug.
+    respond('<html>Bad gateway</html>', 502)
+    await expect(SpotsHook.fetchSpots({ online: true })).rejects.toMatchObject({ name: 'SpotsUnavailableError' })
+    respond(JSON.stringify({ error: 'nope' }))
+    await expect(SpotsHook.fetchSpots({ online: true })).rejects.toMatchObject({ name: 'SpotsUnavailableError' })
+  })
+
+  it('gives up on a site that never answers', async () => {
+    // One source left waiting holds the whole spots list on "Loading Spots…".
+    jest.useFakeTimers()
+    global.fetch = jest.fn((_url, { signal }) => new Promise((_resolve, reject) => {
+      signal?.addEventListener('abort', () => reject(Object.assign(new Error('Aborted'), { name: 'AbortError' })))
+    }))
+    const outcome = SpotsHook.fetchSpots({ online: true }).catch(error => error.name)
+    await jest.advanceTimersByTimeAsync(15000)
+    expect(await Promise.race([outcome, Promise.resolve('still waiting')])).toBe('SpotsUnavailableError')
+    jest.useRealTimers()
+  })
 })
 
 describe('ParksnPeaks spot posting', () => {

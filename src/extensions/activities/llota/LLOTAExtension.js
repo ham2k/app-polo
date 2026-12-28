@@ -20,6 +20,7 @@ import { apiLLOTA } from '../../../store/apis/apiLLOTA'
 import { LOCATION_ACCURACY } from '../../constants'
 import GLOBAL from '../../../GLOBAL'
 import { generateActivityDailyAccumulator, generateActivityScorer, generateActivitySumarizer } from '../../shared/activityScoring'
+import { dataFromSpotsQuery } from '../../shared/spotSources'
 
 const Extension = {
   ...Info,
@@ -78,7 +79,7 @@ const SpotsHook = {
       const apiResults = await dispatch((_dispatch, getState) => apiLLOTA.endpoints.spots.select({})(getState()))
 
       apiPromise.unsubscribe && apiPromise.unsubscribe()
-      spots = apiResults.data || []
+      spots = dataFromSpotsQuery(apiResults) || []
     }
     return spots.filter(spot => !spot.comments?.match(/QRT/i)).map(spot => {
       const qso = {

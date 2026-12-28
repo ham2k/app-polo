@@ -19,6 +19,7 @@ import { ZLOTALoggingControl } from './ZLOTALoggingControl'
 import { ZLOTAPostSelfSpot } from './ZLOTAPostSelfSpot'
 import { ZLOTAPostOtherSpot } from './ZLOTAPostOtherSpot'
 import { ZLOTAAccountSetting } from './ZLOTAAccount'
+import { dataFromSpotsQuery } from '../../shared/spotSources'
 
 const Extension = {
   ...Info,
@@ -90,7 +91,7 @@ const SpotsHook = {
       const apiResults = await dispatch((_dispatch, getState) => apiZLOTA.endpoints.spots.select({})(getState()))
 
       apiPromise.unsubscribe && apiPromise.unsubscribe()
-      spots = apiResults.data || []
+      spots = dataFromSpotsQuery(apiResults) || []
     }
     spots.reverse() // Newest to oldest
     const qsos = []

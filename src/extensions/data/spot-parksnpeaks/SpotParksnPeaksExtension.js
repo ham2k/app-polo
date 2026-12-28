@@ -8,6 +8,8 @@ import { bandForFrequency, modeForFrequency } from '@ham2k/lib-operation-data'
 import { reportError } from '../../../distro'
 import GLOBAL from '../../../GLOBAL'
 import packageJson from '../../../../package.json'
+import { fetchWithTimeout } from '../../../tools/fetchWithTimeout'
+import { SpotsUnavailableError } from '../../shared/spotSources'
 
 import { PnPAccountSetting } from './PnPAccountSetting'
 
@@ -104,16 +106,21 @@ const SpotsHook = {
       // Oceania only: the feed is otherwise worldwide, hundreds of rows of
       // mostly US POTA. `continent` is not in the published API docs, but the
       // service honours it.
-      const response = await fetch(`${API_BASE}/ALL?continent=OC`, {
-        method: 'GET',
-        headers: {
-          'User-Agent': `Ham2K Portable Logger/${packageJson.version}`,
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
-          Pragma: 'no-cache',
-          Expires: '0'
-        }
-      })
-      spots = await response.json()
+      try {
+        const response = await fetchWithTimeout(`${API_BASE}/ALL?continent=OC`, {
+          method: 'GET',
+          headers: {
+            'User-Agent': `Ham2K Portable Logger/${packageJson.version}`,
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            Pragma: 'no-cache',
+            Expires: '0'
+          }
+        })
+        spots = await response.json()
+      } catch (error) {
+        throw new SpotsUnavailableError(error.message)
+      }
+      if (!Array.isArray(spots)) throw new SpotsUnavailableError('Not a list of spots')
       CACHE.spots = [...spots]
     } else {
       spots = [...CACHE.spots]

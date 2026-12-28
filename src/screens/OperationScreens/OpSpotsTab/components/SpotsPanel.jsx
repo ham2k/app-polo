@@ -28,6 +28,7 @@ import { useSelectorConditionally, useUIStateConditionally } from '../../../comp
 import SpotList from './SpotList'
 import SpotFilterControls from './SpotFilterControls'
 import SpotFilterIndicators from './SpotFilterIndicators'
+import { refreshSpotSources } from './refreshSpotSources'
 
 export const LABEL_FOR_MODE = {
   CW: 'CW',
@@ -63,7 +64,9 @@ export default function SpotsPanel({ operation, qsos, sections, onSelect, style 
     dispatch(setSettings({ spots: { ...settings?.spots, filters: { ...settings?.spots?.filters, ...newState } } }))
   }, [dispatch, settings.spots])
 
-  const [spotsState, , updateSpotsState] = useUIStateConditionally(isFocused, 'OpSpotsTab', 'spotsState', { spots: {}, lastFetched: 0, loading: false })
+  // `updateSpotsState` is only as stable as this default, and the refresh timer below restarts whenever it changes
+  const defaultSpotsState = useMemo(() => ({ spots: {}, lastFetched: 0, loading: false, failedSources: [] }), [])
+  const [spotsState, , updateSpotsState] = useUIStateConditionally(isFocused, 'OpSpotsTab', 'spotsState', defaultSpotsState)
   // The keys used to get this state are also referenced in `SpotHistoryExtension`
 
   const allOperations = useSelectorConditionally(isFocused, selectAllOperations)
@@ -94,10 +97,10 @@ export default function SpotsPanel({ operation, qsos, sections, onSelect, style 
       updateSpotsState({ lastFetched: 0 })
     }, 1000 * REFRESH_INTERVAL_IN_SECONDS)
     return () => clearInterval(interval)
-  })
+  }, [updateSpotsState])
 
-  useEffect(() => { // Ensure we refresh if we've been offline for too long
-    if (spotsState.lastFetched - Date.now() > 1000 * 2 * REFRESH_INTERVAL_IN_SECONDS) {
+  useEffect(() => { // Spots kept from an earlier visit get refreshed right away
+    if (spotsState.lastFetched !== 0 && Date.now() - spotsState.lastFetched > 1000 * 2 * REFRESH_INTERVAL_IN_SECONDS) {
       updateSpotsState({ lastFetched: 0 })
     }
   }, [spotsState.lastFetched, updateSpotsState])
@@ -107,33 +110,36 @@ export default function SpotsPanel({ operation, qsos, sections, onSelect, style 
   }, [updateSpotsState])
 
   useEffect(() => {
-    if (spotsState.lastFetched === 0 && !spotsState.loading) {
+    // While offline we keep the spots we have, and `lastFetched` stays at 0 so we refresh as soon as we're back
+    if (online && spotsState.lastFetched === 0 && !spotsState.loading) {
       updateSpotsState({ loading: true })
       setTimeout(async () => {
-        await Promise.all(
-          spotsHooks.filter(hook => filterState.sources?.[hook.key] !== false && hook.fetchSpots).map(hook => {
-            return hook.fetchSpots({ t, online, settings, dispatch, operation }).then(async spots => {
-              const annotatedSpots = []
-              for (const spot of spots) {
-                spot.our = spot.our || {}
-                spot.timeInMillis = 0
-                spot.key = `${spot.spot.subSource ?? spot.spot.source}:${qsoKey(spot)}`
-                if (!spot.mode) {
-                  spot.mode = modeForFrequency(spot.freq, ourInfo) ?? 'SSB'
-                }
-
-                annotatedSpots.push(await annotateQSO({ qso: spot, online: false, settings, operation, qsos, dispatch, mode: 'spots' }))
+        const failedSources = await refreshSpotSources({
+          sources: spotsHooks.filter(hook => filterState.sources?.[hook.key] !== false && hook.fetchSpots),
+          alreadyFailing: spotsState.failedSources,
+          refreshSource: async hook => {
+            const spots = await hook.fetchSpots({ t, online, settings, dispatch, operation })
+            const annotatedSpots = []
+            for (const spot of spots) {
+              spot.our = spot.our || {}
+              spot.timeInMillis = 0
+              spot.key = `${spot.spot.subSource ?? spot.spot.source}:${qsoKey(spot)}`
+              if (!spot.mode) {
+                spot.mode = modeForFrequency(spot.freq, ourInfo) ?? 'SSB'
               }
-              updateSpotsState({ spots: { [hook.key]: annotatedSpots } })
-            })
-          })
-        )
-        updateSpotsState({ lastFetched: new Date(), loading: false })
+
+              annotatedSpots.push(await annotateQSO({ qso: spot, online: false, settings, operation, qsos, dispatch, mode: 'spots' }))
+            }
+            updateSpotsState({ spots: { [hook.key]: annotatedSpots } })
+          }
+        })
+        // In millis: `updateSpotsState` merges objects key by key, which turns a Date into `{}`
+        updateSpotsState({ lastFetched: Date.now(), loading: false, failedSources })
       }, 0)
     }
   }, [
     allOperations, spotsHooks, online, settings, dispatch,
-    operation, qsos, spotsState.lastFetched, spotsState.loading, updateSpotsState,
+    operation, qsos, spotsState.lastFetched, spotsState.loading, spotsState.failedSources, updateSpotsState,
     filterState.sources, ourInfo, t
   ])
 
@@ -312,6 +318,13 @@ export default function SpotsPanel({ operation, qsos, sections, onSelect, style 
     }
   }, [counts.all, filteredSpots.length, t])
 
+  const failedSourceNames = useMemo(() => (
+    spotsHooks
+      .filter(hook => filterState.sources?.[hook.key] !== false && spotsState.failedSources?.includes(hook.key))
+      .map(hook => hook.sourceName ?? hook.name)
+      .join(', ')
+  ), [spotsHooks, filterState.sources, spotsState.failedSources])
+
   const handlePress = useCallback(({ spot }) => {
     onSelect && onSelect({ spot })
   }, [onSelect])
@@ -362,6 +375,11 @@ export default function SpotsPanel({ operation, qsos, sections, onSelect, style 
                   )}
                 </Text>
               </TouchableOpacity>
+              {failedSourceNames !== '' && !spotsState.loading && (
+                <Text style={{ textAlign: 'center' }}>
+                  {t('screens.opSpotsTab.refreshFailed', 'Could not refresh {{sources}}', { sources: failedSourceNames })}
+                </Text>
+              )}
             </View>
             <SpotList
               sections={sectionedSpots}

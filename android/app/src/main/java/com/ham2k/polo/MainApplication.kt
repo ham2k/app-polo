@@ -9,8 +9,12 @@ import com.facebook.react.ReactNativeHost
 import com.facebook.react.ReactPackage
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.react.defaults.DefaultReactNativeHost
+import com.facebook.react.modules.network.CustomClientBuilder
+import com.facebook.react.modules.network.NetworkingModule
 
 import cl.json.ShareApplication
+
+import java.util.concurrent.TimeUnit
 
 class MainApplication : Application(), ReactApplication, ShareApplication {
 
@@ -29,6 +33,13 @@ class MainApplication : Application(), ReactApplication, ShareApplication {
 
   override fun onCreate() {
     super.onCreate()
+
+    // React Native sets no network timeouts, so an HTTP/2 connection that dies silently is kept, and
+    // every later request to that host fails on it until the app restarts. An unanswered ping closes
+    // it. Two pings fit between spot refreshes, so at most one refresh is lost.
+    NetworkingModule.setCustomClientBuilder(CustomClientBuilder { builder ->
+      builder.pingInterval(20, TimeUnit.SECONDS)
+    })
 
     loadReactNative(this)
   }

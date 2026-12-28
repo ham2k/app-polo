@@ -21,6 +21,7 @@ import { WWFFActivityOptions } from './WWFFActivityOptions'
 import { WWFFLoggingControl } from './WWFFLoggingControl'
 import { WWFFPostSelfSpot } from './WWFFPostSelfSpot'
 import { WWFFPostOtherSpot } from './WWFFPostOtherSpot'
+import { dataFromSpotsQuery } from '../../shared/spotSources'
 
 const Extension = {
   ...Info,
@@ -76,7 +77,7 @@ const SpotsHook = {
       const apiResults = await dispatch((_dispatch, getState) => apiWWFF.endpoints.spots.select({})(getState()))
 
       apiPromise.unsubscribe && apiPromise.unsubscribe()
-      spots = apiResults.data || []
+      spots = dataFromSpotsQuery(apiResults) || []
     }
 
     const today = new Date()
