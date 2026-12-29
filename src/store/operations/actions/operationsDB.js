@@ -163,6 +163,13 @@ export const saveOperationLocalData = (operation) => async (dispatch, getState) 
   )
 }
 
+// How much a record says about its age: 2 when it was last edited, 1 only when it was created, 0 nothing.
+const timestampLevel = (operation) => {
+  if (operation.updatedAtMillis || operation.updatedAt) return 2
+  if (operation.createdAtMillis || operation.createdAt) return 1
+  return 0
+}
+
 export const mergeSyncOperations = ({ operations }) => async (dispatch, getState) => {
   const uuids = operations.map((op) => op.uuid)
   const existingOps = uuids.length > 0
@@ -191,7 +198,9 @@ export const mergeSyncOperations = ({ operations }) => async (dispatch, getState
 
     const existing = existingOps.find((op) => op.uuid === operation.uuid)
     if (existing) {
-      if (existing.updatedAtMillis >= operation.updatedAtMillis) {
+      // A missing timestamp never compares as older, so a record that says less about its age than
+      // ours has to be turned away explicitly. The server used to send blank ones, just a uuid.
+      if (existing.updatedAtMillis >= operation.updatedAtMillis || timestampLevel(operation) < timestampLevel(existing)) {
         continue
       } else {
         operation.local = existing.local

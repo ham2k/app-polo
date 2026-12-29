@@ -98,6 +98,64 @@ describe('mergeSyncOperations', () => {
     expect(storeUpdates()).toEqual([{ type: 'updateOperations', ops: [accepted] }])
   })
 
+  // The server used to send operations it had made up itself, holding nothing but a uuid, because
+  // their contacts reached it first. Compared by timestamp alone, `undefined` never counts as older,
+  // so one of these wiped the title, references and unsent edits of the operation it landed on.
+  it('does not let a blank record replace an operation that says when it was edited', async () => {
+    const blank = { uuid: 'op-1', deleted: 1, syncedAtMillis: 5000 }
+    const local = { uuid: 'op-1', updatedAtMillis: 2000, title: 'at US-0001' }
+
+    const { latestSyncedAtMillis } = await run([blank], [local])
+
+    expect(dispatch).not.toHaveBeenCalled() // neither saved nor shown
+    expect(latestSyncedAtMillis).toBe(5000)
+  })
+
+  it('does not let a blank record replace an operation that only says when it was created', async () => {
+    const blank = { uuid: 'op-1', syncedAtMillis: 5000 }
+    const local = { uuid: 'op-1', createdAtMillis: 2000, title: 'at US-0001' }
+
+    await run([blank], [local])
+
+    expect(dispatch).not.toHaveBeenCalled()
+  })
+
+  it('does not let a record that was never edited replace one that was', async () => {
+    const inbound = { uuid: 'op-1', createdAtMillis: 1000, syncedAtMillis: 5000 }
+    const local = { uuid: 'op-1', createdAtMillis: 1000, updatedAtMillis: 2000 }
+
+    await run([inbound], [local])
+
+    expect(dispatch).not.toHaveBeenCalled()
+  })
+
+  // Devices that already took a blank record have to be able to recover from it.
+  it('replaces a blank local copy with the real operation', async () => {
+    const inbound = { uuid: 'op-1', createdAtMillis: 1000, title: 'at US-0001', syncedAtMillis: 5000 }
+
+    await run([inbound], [{ uuid: 'op-1', deleted: 1 }])
+
+    expect(storeUpdates()).toEqual([{ type: 'updateOperations', ops: [inbound] }])
+  })
+
+  // The creation time is the same for every edit, so it can't tell which of the two is older.
+  it('still applies an operation when neither copy says when it was edited', async () => {
+    const inbound = { uuid: 'op-1', createdAtMillis: 1000, title: 'New title', syncedAtMillis: 5000 }
+
+    await run([inbound], [{ uuid: 'op-1', createdAtMillis: 1000, title: 'Old title' }])
+
+    expect(storeUpdates()).toEqual([{ type: 'updateOperations', ops: [inbound] }])
+  })
+
+  // Other apps can write to the server's API, which takes the edit time as text too.
+  it('still applies an edit whose time is given as text', async () => {
+    const inbound = { uuid: 'op-1', updatedAt: '2026-12-29T12:00:00Z', syncedAtMillis: 5000 }
+
+    await run([inbound], [{ uuid: 'op-1', updatedAtMillis: 2000 }])
+
+    expect(storeUpdates()).toEqual([{ type: 'updateOperations', ops: [inbound] }])
+  })
+
   it('reports the range spanned by a batch', async () => {
     const operations = [
       { uuid: 'op-1', updatedAtMillis: 1000, syncedAtMillis: 5000 },
