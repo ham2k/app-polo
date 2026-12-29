@@ -81,12 +81,9 @@ export default function SpotsPanel({ operation, qsos, sections, onSelect, style 
 
       ; (operation?.refs || []).filter(ref => ref?.type).forEach(ref => {
         const refHook = findBestHook(`ref:${ref.type}`)
-        if (refHook?.activitySpecificSpots?.fetchSpots) {
-          hooks.push({
-            ...refHook.activitySpecificSpots,
-            sourceName: refHook.activitySpecificSpots.sourceNameForRef({ ref, operation })
-          })
-        }
+        refHook?.activitySpecificSpots?.forEach(spotsHook => {
+          hooks.push({ ...spotsHook, sourceName: spotsHook.sourceNameForRef({ ref, operation }) })
+        })
       })
 
     return hooks
@@ -192,7 +189,7 @@ export default function SpotsPanel({ operation, qsos, sections, onSelect, style 
           if (score?.alerts && score?.alerts[0] === 'duplicate' && (spot.spot?.type !== 'scoring')) {
             spot.spot.type = 'duplicate'
           } else if (score?.value > 0 || score?.points > 0) {
-            const subSpot = spot.spots.find(s => s?.source && s?.source === ref?.type)
+            const subSpot = spot.spots.find(s => s?.source && s?.source.split('/')[0] === ref?.type) // Like `qp` or `qp/mobiletracker`
             if (subSpot) {
               subSpot.type = 'scoring'
               subSpot.flags = spot.spot.flags

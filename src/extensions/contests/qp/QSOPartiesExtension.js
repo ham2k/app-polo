@@ -16,7 +16,7 @@ import RAW_CANADIAN_PROVINCES from '../../../data/canadianProvinces.json'
 import { Info } from './QSOPartiesInfo'
 import { ActivityOptions } from './QSOPartiesActivityOptions'
 import RAW_QSO_PARTY_DATA from './all-parties.js'
-import { QSOPartiesPostSelfSpot, SpotsHook } from './QSOPartiesSpotting.js'
+import { HubSpotsHook, MobileTrackerSpotsHook, QSOPartiesPostSelfSpot } from './QSOPartiesSpotting.js'
 
 export const QSO_PARTY_DATA = Object.fromEntries(RAW_QSO_PARTY_DATA.map(party => [party.key, party]))
 
@@ -789,7 +789,7 @@ export const ReferenceHandler = {
     return score
   },
 
-  activitySpecificSpots: SpotsHook
+  activitySpecificSpots: [HubSpotsHook, MobileTrackerSpotsHook]
 }
 
 function mainExchangeForOperation(props) {

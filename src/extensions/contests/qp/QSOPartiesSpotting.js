@@ -11,6 +11,7 @@ import { findRef } from '@ham2k/lib-qson-tools'
 import GLOBAL from '../../../GLOBAL'
 import packageJson from '../../../../package.json'
 import { fetchWithTimeout } from '../../../tools/fetchWithTimeout'
+import { SpotsUnavailableError } from '../../shared/spotSources'
 
 import { qpData, qpParseLocations, qpShortForQP } from './QSOPartiesExtension'
 import { Info } from './QSOPartiesInfo'
@@ -137,7 +138,15 @@ export const QSOPartiesPostSelfSpot = ({ operation, vfo, settings, comments }) =
   return true
 }
 
-export const SpotsHook = {
+// The tracker keeps one feed per party, under the name its APRS messages carry: the state for most.
+// It answers any other name with an error, so parties it lacks must not be asked for.
+export function qpTrackerCode (qp) {
+  if (!qp?.key || qp.key === 'NV' || qp.options?.entity === 'VE') return undefined
+  return qp.aprsShort ?? qp.key
+}
+
+// Two services, two sources: either can be down while the other still has spots to show.
+export const HubSpotsHook = {
   ...Info,
   sourceName: 'QSO Parties',
 
@@ -147,124 +156,124 @@ export const SpotsHook = {
     return qp.short ?? qp.name ?? 'QSO Party'
   },
 
-  fetchSpots: async ({ online, settings, dispatch, operation }) => {
-    const ref = findRef(operation, Info.activationType)
+  fetchSpots: async ({ online, operation }) => {
+    const qp = qpData({ ref: findRef(operation, Info.activationType) })
+    if (!online || !qp.key || GLOBAL?.flags?.services?.qphub === false) return []
+
+    const body = await _fetchFromService(`${PARTY_HUB_SERVER}/${qpHubPages(qp).table}-table.php`)
+    const table = body.match(/<table id=spots>(.*?)<\/table>/s)?.[1]
+    if (table === undefined) throw new SpotsUnavailableError('No table of spots') // It has one even with no spots
+    const rows = table.match(/<tr[^>]*>.*?<\/tr>/gs) || []
+    rows.shift() // Remove header row
+    if (DEBUG) console.log('-- Rows', rows)
+
+    const calls = {}
+    for (const row of rows) {
+      const cells = (row.match(/<td>(.*?)<\/td>/gs) || []).map(cell => cell.replace(/<[^>]*>?/g, ''))
+
+      const freq = parseFreq(cells[2])
+
+      const spot = ({
+        their: { call: cells[1] },
+        freq,
+        band: bandForFrequency(freq),
+        mode: modeForFrequency(freq, { ituRegion: 2 }),
+        refs: [{ type: Info.activationType, location: cells[3] }],
+        spot: {
+          timeInMillis: Date.parse(cells[0] + 'Z'),
+          source: Info.key,
+          icon: Info.icon,
+          label: `${qpShortForQP(qp)}: ${[cells[3], cells[4]].filter(x => x).join(' • ')}`,
+          sourceInfo: {
+            source: 'QP Hub',
+            comments: cells[4],
+            spotter: cells[5]
+          }
+        }
+      })
+      if (!spot.their.call) continue
+      if (!spot.freq) continue
+      if (!spot.spot.timeInMillis) continue
+      if (!calls[spot.their.call] || spot.spot.timeInMillis > calls[spot.their.call].spot.timeInMillis) {
+        calls[spot.their.call] = spot
+      }
+    }
+    if (DEBUG) console.log('-- Calls', calls)
+    return Object.values(calls)
+  }
+}
+
+export const MobileTrackerSpotsHook = {
+  ...Info,
+  key: `${Info.key}/mobiletracker`,
+  sourceName: 'QSO Parties Mobile Tracker',
+
+  sourceNameForRef: ({ ref }) => {
     const qp = qpData({ ref })
 
-    const spots = []
+    return `${qp.key ? qpShortForQP(qp) : 'QSO Party'} Mobile Tracker`
+  },
 
-    const now = new Date()
+  fetchSpots: async ({ online, operation }) => {
+    const qp = qpData({ ref: findRef(operation, Info.activationType) })
+    const trackerCode = qpTrackerCode(qp)
+    if (!online || !trackerCode || GLOBAL?.flags?.services?.qpmobiletracker === false) return []
 
-    if (online && GLOBAL?.flags?.services?.qpmobiletracker !== false) {
-      if (DEBUG) console.log('Fetching Mobile Tracker Spots', qp)
-
-      try {
-        const response = await fetchWithTimeout(`${MOBILE_TRACKER_SERVER}/stations.geojson`, {
-          'User-Agent': `Ham2K Portable Logger/${packageJson.version}`
-        })
-
-        if (response.ok) {
-          const data = await response.json()
-          if (DEBUG) console.log('-- Data', data)
-          const rawSpots = data.features.map(feature => {
-            const { properties } = feature
-            const { call, frequency, text, countyCode } = properties ?? {}
-            const cleanText = text.replace(/^${qp.short} [\d.]+/, '')
-            return {
-              their: { call },
-              freq: parseFloat(frequency) * 1000,
-              band: bandForFrequency(parseFloat(frequency) * 1000),
-              mode: modeForFrequency(parseFloat(frequency) * 1000, { ituRegion: 2 }),
-              refs: [{ type: Info.activationType, location: countyCode }],
-              spot: {
-                timeInMillis: now.getTime(),
-                source: Info.key,
-                subSource: `${Info.key}/mobiletracker`,
-                icon: Info.icon,
-                label: `${qp.short}: ${[countyCode, cleanText].filter(x => x).join(' • ')}`,
-                sourceInfo: {
-                  source: 'Mobile Tracker',
-                  comments: text,
-                  spotter: call
-                }
-              }
-            }
-          })
-          const includedSpots = {}
-          rawSpots.sort((a, b) => a.spot.timeInMillis - b.spot.timeInMillis).forEach(spot => {
-            if (!includedSpots[spot.their.call]) {
-              includedSpots[spot.their.call] = spot
-              spots.push(spot)
-            }
-          })
-          if (DEBUG) console.log('-- Spots', spots)
-        }
-      } catch (error) {
-        if (DEBUG) console.log('Error fetching Mobile Tracker Spots', error)
-      }
+    const body = await _fetchFromService(`${MOBILE_TRACKER_SERVER}/${trackerCode}/stations.geojson`)
+    let features
+    try {
+      features = JSON.parse(body).features
+    } catch (error) {
+      throw new SpotsUnavailableError(error.message)
     }
+    if (!Array.isArray(features)) throw new SpotsUnavailableError('Not a list of stations')
+    if (DEBUG) console.log('-- Stations', features)
 
-    if (online && GLOBAL?.flags?.services?.qphub !== false) {
-      const url = `${PARTY_HUB_SERVER}/${qpHubPages(qp).table}-table.php`
+    const now = Date.now()
+    const calls = {}
+    for (const { properties } of features) {
+      const { frequencies, text, countyCode } = properties ?? {}
+      const call = properties?.call?.replace(/-\w+$/, '') // APRS numbers a call's devices: N0CALL-9
+      const freq = parseFreq(frequencies?.find(x => x) ?? '')
+      if (!call || !freq || calls[call]) continue
 
-      try {
-        if (DEBUG) console.log('Fetching QP Hub Spots', url)
-
-        const response = await fetchWithTimeout(url, {
-          'User-Agent': `Ham2K Portable Logger/${packageJson.version}`
-        })
-
-        if (response.ok) {
-          const body = await response.text()
-          if (DEBUG) console.log('-- Body', body)
-          const table = body.match(/<table id=spots>(.*?)<\/table>/m)?.[1] ?? ''
-          if (DEBUG) console.log('-- Table', table)
-          const rows = table.match(/<tr[^>]*>.*?<\/tr>/gs) || []
-          rows.shift() // Remove header row
-          if (DEBUG) console.log('-- Rows', rows)
-
-          const calls = {}
-          for (const row of rows) {
-            const cells = row.match(/<td>(.*?)<\/td>/gs).map(cell => cell.replace(/<[^>]*>?/g, ''))
-
-            const freq = parseFreq(cells[2])
-
-            const spot = ({
-              their: { call: cells[1] },
-              freq,
-              band: bandForFrequency(freq),
-              mode: modeForFrequency(freq, { ituRegion: 2 }),
-              refs: [{ type: Info.activationType, location: cells[3] }],
-              spot: {
-                timeInMillis: Date.parse(cells[0] + 'Z') ?? now,
-                source: Info.key,
-                subSource: `${Info.key}/qsopartyhub`,
-                icon: Info.icon,
-                label: `${qp.short}: ${[cells[3], cells[4]].filter(x => x).join(' • ')}`,
-                sourceInfo: {
-                  source: 'QP Hub',
-                  comments: cells[4],
-                  spotter: cells[5]
-                }
-              }
-            })
-            if (!spot.their.call) continue
-            if (!spot.freq) continue
-            if (!spot.spot.timeInMillis) continue
-            if (!calls[spot.their.call] || spot.spot.timeInMillis > calls[spot.their.call].spot.timeInMillis) {
-              calls[spot.their.call] = spot
-            }
+      // Stations beacon "NYQP 14.250 and a comment"
+      const comment = (text ?? '').replace(new RegExp(`^${qp.aprsShort ?? qpShortForQP(qp)}\\s*[\\d.]*\\s*`, 'i'), '')
+      calls[call] = {
+        their: { call },
+        freq,
+        band: bandForFrequency(freq),
+        mode: modeForFrequency(freq, { ituRegion: 2 }),
+        refs: countyCode ? [{ type: Info.activationType, location: countyCode }] : [],
+        spot: {
+          timeInMillis: now, // The feed gives no time for these: they are where stations are now
+          source: `${Info.key}/mobiletracker`,
+          icon: Info.icon,
+          label: `${qpShortForQP(qp)}: ${[countyCode, comment].filter(x => x).join(' • ')}`,
+          sourceInfo: {
+            source: 'Mobile Tracker',
+            comments: text,
+            spotter: call
           }
-          if (DEBUG) console.log('-- Calls', calls)
-          spots.push(...Object.values(calls))
         }
-      } catch (error) {
-        console.error('Error fetching QP Hub Spots', url, error)
       }
     }
-
-    return spots
+    return Object.values(calls)
   }
+}
+
+async function _fetchFromService (url) {
+  let response, body
+  try {
+    response = await fetchWithTimeout(url, {
+      headers: { 'User-Agent': `Ham2K Portable Logger/${packageJson.version}` }
+    })
+    body = await response.text()
+  } catch (error) {
+    throw new SpotsUnavailableError(error.message)
+  }
+  if (!response.ok) throw new SpotsUnavailableError(`HTTP ${response.status}`)
+  return body
 }
 
 function _aprsPasscodeForCall (call) {

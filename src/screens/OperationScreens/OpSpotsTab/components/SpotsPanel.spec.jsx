@@ -11,6 +11,8 @@ import { Provider } from 'react-redux'
 import { configureStore, createSlice } from '@reduxjs/toolkit'
 
 let mockHooks = []
+let mockActivityHook
+let mockScoring = []
 const mockList = {}
 jest.mock('react-native', () => ({ TouchableOpacity: ({ children }) => children, View: ({ children }) => children }))
 jest.mock('react-native-paper', () => ({ Text: ({ children }) => children }))
@@ -26,8 +28,8 @@ jest.mock('../../../../store/runtime', () => ({ selectRuntimeOnline: state => st
 jest.mock('../../../../store/operations', () => ({ selectAllOperations: () => undefined, selectOperationCallInfo: state => state.world.ourInfo }))
 jest.mock('../../../../store/settings', () => ({ selectSettings: state => state.world.settings, setSettings: jest.fn() }))
 jest.mock('../../../../store/station', () => ({ selectVFO: state => state.world.vfo }))
-jest.mock('../../../../extensions/registry', () => ({ findHooks: () => [...mockHooks], findBestHook: () => undefined }))
-jest.mock('../../../../extensions/scoring', () => ({ scoringHandlersForOperation: () => [] }))
+jest.mock('../../../../extensions/registry', () => ({ findHooks: () => [...mockHooks], findBestHook: () => mockActivityHook }))
+jest.mock('../../../../extensions/scoring', () => ({ scoringHandlersForOperation: () => mockScoring }))
 jest.mock('../../../../styles/tools/useThemedStyles', () => ({ useThemedStyles: () => ({ oneSpace: 1, halfSpace: 1 }) }))
 jest.mock('../../OpLoggingTab/components/LoggingPanel/useCallLookup', () => ({ annotateQSO: async ({ qso }) => qso }))
 jest.mock('./SpotList', () => ({ __esModule: true, default: props => { Object.assign(mockList, props); return null } }))
@@ -73,6 +75,9 @@ describe('SpotsPanel', () => {
 
   beforeEach(() => {
     jest.useFakeTimers()
+    mockActivityHook = undefined
+    mockScoring = []
+    operation.refs = undefined
     pota = source('pota', 'POTA.app', 14030)
     sota = source('sota', 'SOTAWatch', 14040)
     pota.calls = ['P0OLD']
@@ -114,6 +119,27 @@ describe('SpotsPanel', () => {
     await pullToRefresh()
     expect(listed()).toEqual(['P0NEW', 'S0NEW'])
     expect(header()).not.toContain('Could not refresh')
+  })
+
+  it('refreshes each of an activity\'s own sources, named after the party', async () => {
+    const hub = { ...source('qp', 'QSO Parties', 14050), sourceNameForRef: () => 'NYQP', calls: ['H0OLD'] }
+    const tracker = { ...source('qp/mobiletracker', 'Tracker', 14060), sourceNameForRef: () => 'NYQP Mobile Tracker', calls: ['T0OLD'] }
+    mockActivityHook = { activitySpecificSpots: [hub, tracker] }
+    operation.refs = [{ type: 'qp', ref: 'NY' }]
+    await open()
+    expect(listed()).toEqual(['H0OLD', 'P0OLD', 'S0OLD', 'T0OLD'])
+  })
+
+  it('shows a station the activity scores as the activity\'s spot, whichever of its sources has it', async () => {
+    // A mobile in a park: its county is what counts for the party
+    const tracker = { ...source('qp/mobiletracker', 'Tracker', 14030), sourceNameForRef: () => 'NYQP Mobile Tracker', calls: ['P0OLD'] }
+    mockActivityHook = { activitySpecificSpots: [tracker] }
+    mockScoring = [{ ref: { type: 'qp' }, handler: { scoringForQSO: () => ({ value: 1 }) } }]
+    operation.refs = [{ type: 'qp', ref: 'NY' }]
+    await open()
+    const spot = mockList.sections.flatMap(section => section.data).find(x => x.their.call === 'P0OLD')
+    expect(spot.spots.map(x => x.source)).toEqual(['pota', 'qp/mobiletracker'])
+    expect(spot.spot).toMatchObject({ source: 'qp/mobiletracker', type: 'scoring' })
   })
 
   it('keeps its spots while offline, and refreshes as soon as it is back', async () => {
