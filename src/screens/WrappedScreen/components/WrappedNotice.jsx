@@ -50,7 +50,7 @@ export function WrappedNotice ({ notice, handleAction, handleDismiss, onLayout, 
         {NOTICE_WAVES.map((wave, i) => (
           <DriftingWave key={wave.color} wave={wave} active={isFocused} delay={200 + i * 250} />
         ))}
-        <SvgText x={64} y={110} fontFamily={FONTS.body} fontSize={66} fill="#FFFFFF">
+        <SvgText x={64} y={110} fontFamily={FONTS.body} fontVariantLigatures="none" fontSize={66} fill="#FFFFFF">
           {t('screens.wrapped.notice.reflect', 'It\'s time to reflect')}
         </SvgText>
         <SvgText x={64} y={225} fontFamily={FONTS.title} fontSize={112} fill="#FFD23F">

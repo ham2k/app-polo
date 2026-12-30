@@ -196,12 +196,16 @@ function whoseParts (t, call) {
 
 const AnimatedG = Animated.createAnimatedComponent(G)
 
-// Moves the whole slide up by `lift` poster units, for the first slide's peek
+// Moves the whole slide up by `lift` poster units, for the first slide's peek.
+//
+// All of a slide's text inherits its font settings from here. Without `fontVariantLigatures="none"`,
+// react-native-svg asks iOS for every ligature a font has, and Roboto's decorative "st" shows up in
+// words like "bestie".
 function Lift ({ lift, children }) {
   const still = useSharedValue(0)
   const offset = lift ?? still
   const animatedProps = useAnimatedProps(() => ({ matrix: [1, 0, 0, 1, 0, offset.value] }))
-  return <AnimatedG animatedProps={animatedProps}>{children}</AnimatedG>
+  return <AnimatedG animatedProps={animatedProps} fontVariantLigatures="none">{children}</AnimatedG>
 }
 
 // Fades its content in each time the slide becomes active. Only fades: react-native-svg tells

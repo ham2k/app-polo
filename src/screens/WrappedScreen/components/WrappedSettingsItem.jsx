@@ -56,7 +56,7 @@ export function WrappedSettingsItem ({ navigation }) {
           <SvgText x={48} y={height * 0.42} fontFamily={FONTS.title} fontSize={height * 0.3} fill="#FFD23F">
             {title}
           </SvgText>
-          <SvgText x={48} y={height * 0.66} fontFamily={FONTS.body} fontSize={height * 0.17} fill="#FFFFFF">
+          <SvgText x={48} y={height * 0.66} fontFamily={FONTS.body} fontVariantLigatures="none" fontSize={height * 0.17} fill="#FFFFFF">
             {description}
           </SvgText>
         </Svg>
